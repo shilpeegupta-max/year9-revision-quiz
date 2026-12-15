@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Year 9 Revision Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background:#f8fafc; --card:#ffffff; --border:#e2e8f0; --card-border:#e2e8f0;
+      --foreground:#0f172a; --muted-foreground:#64748b;
+      --primary:#2563eb; --primary-foreground:#ffffff;
+      --success:#16a34a; --error:#dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background:#0f172a; --card:#1e293b; --border:#334155; --card-border:#334155;
+        --foreground:#f1f5f9; --muted-foreground:#94a3b8;
+        --primary:#3b82f6; --primary-foreground:#ffffff;
+        --success:#4ade80; --error:#f87171;
+      }
+    }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-0 m-0">
+<div class="max-w-2xl mx-auto p-4 space-y-4">
+
+  <!-- Header -->
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <h1 class="text-lg font-semibold">Year 9 Revision Quiz</h1>
+      <p class="text-xs text-[var(--muted-foreground)]">English · Maths · Science — exams Tue 12 &amp; Wed 13 Jan</p>
+    </div>
+    <button id="resetBtn" class="text-xs text-[var(--muted-foreground)] underline">Reset progress</button>
+  </div>
+
+  <!-- Subject tabs -->
+  <div id="tabs" class="flex gap-1 overflow-x-auto whitespace-nowrap border-b border-[var(--border)] pb-1"></div>
+
+  <!-- Set picker -->
+  <div id="setPicker" class="space-y-2"></div>
+
+  <!-- Quiz panel -->
+  <div id="quiz" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+    <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+      <button id="backBtn" class="underline">← Sets</button>
+      <span id="progressText"></span>
+      <span id="scoreText" class="font-mono tabular-nums"></span>
+    </div>
+    <div class="h-1.5 w-full bg-[var(--border)] rounded-full overflow-hidden"><div id="bar" class="h-full bg-[var(--primary)] transition-all" style="width:0%"></div></div>
+    <div id="topicTag" class="text-xs text-[var(--muted-foreground)] uppercase tracking-wide"></div>
+    <div id="qText" class="text-base font-medium leading-snug"></div>
+    <div id="options" class="grid gap-2"></div>
+    <div id="feedback" class="hidden text-sm rounded-lg p-3 border"></div>
+    <div class="flex justify-end">
+      <button id="nextBtn" class="hidden px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-medium">Next →</button>
+    </div>
+  </div>
+
+  <!-- Summary panel -->
+  <div id="summary" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4"></div>
+</div>
+
+<script>
+// ============================================================================
+// QUESTION BANK
+// Each subject is an array of sets. Each set: {name, questions:[{t:topic, q, o:[4 options], a:index of correct, e:explanation}]}
+// To add a new set later, append another {name:"Set N", questions:[...]} object to the subject's array.
+// ============================================================================
+const QUESTION_BANK = {
+"English": [
+ {name:"Set 1 – Gothic conventions & reading skills", questions:[
+  {t:"Gothic settings",q:"Which setting is most typical of Gothic literature?",o:["A sunny beach resort","An isolated, crumbling castle","A busy modern office","A bright school playground"],a:1,e:"Gothic texts favour isolated, decaying places (castles, ruins, moors, graveyards) that create fear and claustrophobia."},
+  {t:"Language techniques",q:"\"Rain lashed the windows and the sky wept as the coffin was lowered.\" Which technique uses the weather to mirror the mood?",o:["Simile","Pathetic fallacy","Hyperbole","Onomatopoeia"],a:1,e:"Pathetic fallacy gives nature or weather human emotions to reflect the mood of a scene."},
+  {t:"Paper 1 structure",q:"In AQA English Language Paper 1 Section A, Question 1 asks you to…",o:["Write a short story","List four things from a given part of the text","Evaluate a statement about the text","Analyse the structure of the whole text"],a:1,e:"Q1 is a 4‑mark retrieval question: find four pieces of information from the specified lines."},
+  {t:"Vocabulary",q:"Which word is the closest synonym for \"eerie\"?",o:["Cheerful","Uncanny","Ordinary","Radiant"],a:1,e:"Uncanny means strange and unsettling – a key Gothic feeling."},
+  {t:"Language techniques",q:"\"The castle's blank eyes watched us approach.\" Giving the castle the ability to watch is an example of…",o:["Personification","Simile","Alliteration","Onomatopoeia"],a:0,e:"Personification gives human qualities (watching) to a non‑human object (the castle)."},
+  {t:"Gothic characters",q:"Which Gothic character type is a vulnerable figure trapped by forces beyond their control?",o:["The tyrannical villain","The damsel in distress / vulnerable victim","The comic servant","The wise mentor"],a:1,e:"The isolated, threatened victim (often a young woman in classic Gothic) is a stock Gothic character."},
+  {t:"Structure",q:"Which of these is a STRUCTURAL feature a writer might use?",o:["Adjective","Flashback","Metaphor","Alliteration"],a:1,e:"Structure is about how the text is organised: flashbacks, shifts in focus, cyclical endings, short paragraphs, etc."},
+  {t:"Evaluation",q:"In an evaluation question (Q4), what is MOST important?",o:["Retelling the whole story","Giving a personal judgement supported by evidence from the text","Listing as many techniques as possible","Writing about the author's life"],a:1,e:"Evaluation = your opinion on how successfully the writer achieves an effect, backed by quotations and analysis."},
+  {t:"Gothic history",q:"Which novel is usually described as the first Gothic novel (1764)?",o:["Frankenstein","Dracula","The Castle of Otranto","Jane Eyre"],a:2,e:"Horace Walpole's The Castle of Otranto (1764) started the Gothic tradition."},
+  {t:"Gothic history",q:"Who wrote Frankenstein (1818)?",o:["Bram Stoker","Mary Shelley","Edgar Allan Poe","Charles Dickens"],a:1,e:"Mary Shelley wrote Frankenstein; Bram Stoker wrote Dracula (1897)."},
+  {t:"Terminology",q:"\"Foreshadowing\" means…",o:["Describing the shadows in a setting","Hinting at events that will happen later","Repeating a word for emphasis","Ending a story where it began"],a:1,e:"Foreshadowing plants clues about what is to come, building suspense."},
+  {t:"Descriptive writing",q:"Which opening creates the strongest Gothic atmosphere?",o:["It was a dark and stormy night and I was scared.","Fog coiled around the iron gates, swallowing the lamplight whole.","The house was big and old.","I went to the house with my friend."],a:1,e:"Precise verbs (coiled, swallowing) and sensory imagery show rather than tell the atmosphere."},
+  {t:"Structure",q:"Which structural choice most often builds tension in a Gothic story?",o:["Long, flowing descriptive sentences","Short, abrupt sentences","Lots of friendly dialogue","A list of facts"],a:1,e:"Short sentences quicken the pace and mirror a racing heartbeat; vary sentence length for effect."},
+  {t:"Terminology",q:"A \"semantic field\" is…",o:["A grammatical error","A group of words linked by a common theme (e.g. death: grave, shroud, decay)","A type of rhyme scheme","A paragraph of dialogue"],a:1,e:"Spotting a semantic field (e.g. of darkness or decay) is a strong point in a Q2 language analysis."},
+  {t:"Narrative",q:"A story told using \"I\" and \"me\" is written in…",o:["Second person","Third person omniscient","First person","Third person limited"],a:2,e:"First person narration lets the reader share the narrator's fear directly – common in Gothic tales."},
+ ]},
+ {name:"Set 2 – Analysis, vocabulary & writing craft", questions:[
+  {t:"Gothic history",q:"Who wrote Dracula (1897)?",o:["Mary Shelley","Bram Stoker","Robert Louis Stevenson","Edgar Allan Poe"],a:1,e:"Bram Stoker wrote Dracula; Stevenson wrote Dr Jekyll and Mr Hyde."},
+  {t:"Language techniques",q:"\"A deafening silence filled the chapel.\" Which technique is this?",o:["Oxymoron","Simile","Alliteration","Hyperbole"],a:0,e:"An oxymoron places two contradictory words together (deafening + silence) to unsettle the reader."},
+  {t:"Gothic conventions",q:"A ghostly or supernatural double of a character is called a…",o:["Protagonist","Doppelgänger","Narrator","Antagonist"],a:1,e:"The doppelgänger (German for 'double‑goer') is a classic Gothic device, e.g. Jekyll and Hyde."},
+  {t:"Language techniques",q:"\"Her heart hammered like a trapped bird.\" This is a…",o:["Metaphor","Simile","Personification","Pun"],a:1,e:"A simile compares using 'like' or 'as'."},
+  {t:"Terminology",q:"The feeling or emotion a text creates in the reader is its…",o:["Plot","Mood / atmosphere","Syntax","Genre"],a:1,e:"Atmosphere (mood) is what Gothic writers manipulate – dread, suspense, unease."},
+  {t:"Comprehension",q:"Which task is a comprehension / retrieval skill?",o:["Explaining why a metaphor is effective","Finding a quotation that shows what time of day it is","Judging whether the ending is satisfying","Writing a story opening"],a:1,e:"Retrieval = locating explicit information; analysis and evaluation go further."},
+  {t:"Gothic conventions",q:"Which is NOT a typical Gothic convention?",o:["Supernatural events","Omens, dreams and prophecies","Bright, cheerful, welcoming settings","Extreme emotions such as terror"],a:2,e:"Gothic relies on darkness, isolation and decay – not cheerful settings."},
+  {t:"Vocabulary",q:"\"Decrepit\" means…",o:["Brand new and shining","Old and in poor condition","Extremely loud","Hidden from view"],a:1,e:"A decrepit mansion is worn out and falling apart – perfect Gothic vocabulary."},
+  {t:"Narrative writing",q:"In a story plan, the moment of greatest tension is the…",o:["Exposition","Climax","Resolution","Prologue"],a:1,e:"Exposition → rising action → climax → falling action → resolution."},
+  {t:"Language techniques",q:"Which technique repeats the same consonant sound at the start of nearby words?",o:["Assonance","Alliteration","Sibilance only","Rhyme"],a:1,e:"Alliteration, e.g. 'the dark, dripping dungeon'. Sibilance is repeated 's' sounds specifically."},
+  {t:"Analysis",q:"In the language question (Q2) you should mainly…",o:["Summarise the plot of the extract","Analyse the effect of specific words and phrases on the reader","Give your opinion on whether you liked it","Compare it with another text"],a:1,e:"Zoom in on word choices, say what they connote and how they make the reader feel."},
+  {t:"Structure",q:"A \"cyclical structure\" means a story…",o:["Is told backwards","Ends where it began, echoing the opening","Has no ending","Is split into chapters"],a:1,e:"Returning to the opening image can suggest the character is trapped – very Gothic."},
+  {t:"Vocabulary",q:"The best synonym for \"ominous\" is…",o:["Foreboding","Delightful","Transparent","Generous"],a:0,e:"Ominous / foreboding = suggesting something bad is about to happen."},
+  {t:"Gothic history",q:"Gothic fiction was at its most popular during…",o:["Ancient Rome","The late 18th and 19th centuries","The 1950s","The 21st century only"],a:1,e:"Gothic rose in the late 1700s (Walpole, Radcliffe) and flourished through the Victorian era (Shelley, Stoker, Poe)."},
+  {t:"Writing accuracy",q:"Which sentence punctuates speech correctly?",o:["\"Leave this place\" she whispered.","\"Leave this place,\" she whispered.","\"Leave this place.\" She whispered.","Leave this place, \"she whispered\"."],a:1,e:"Punctuation goes inside the closing speech mark, and a comma links speech to its reporting clause."},
+ ]},
+],
+"Maths": [
+ {name:"Set 1 – Year 7/8 foundations (non‑calculator)", questions:[
+  {t:"Primes",q:"Which of these numbers is prime?",o:["21","27","29","33"],a:2,e:"29 has only two factors (1 and 29). 21 = 3×7, 27 = 3×9, 33 = 3×11."},
+  {t:"BIDMAS",q:"Work out 3 + 4 × 2²",o:["49","19","28","14"],a:1,e:"Indices first: 2² = 4. Multiply: 4×4 = 16. Add: 3 + 16 = 19."},
+  {t:"3D shapes",q:"How many edges does a cube have?",o:["6","8","12","24"],a:2,e:"A cube has 6 faces, 8 vertices and 12 edges."},
+  {t:"Simplifying",q:"Simplify 3a + 5b − a + 2b",o:["2a + 7b","4a + 3b","2a + 3b","9ab"],a:0,e:"Collect like terms: 3a − a = 2a; 5b + 2b = 7b."},
+  {t:"Expanding",q:"Expand 4(2x − 3)",o:["8x − 3","6x − 7","8x − 12","8x + 12"],a:2,e:"Multiply each term inside the bracket by 4: 8x − 12."},
+  {t:"Substitution",q:"If x = 3, what is 2x²?",o:["36","12","18","6"],a:2,e:"Square first: 3² = 9, then 2 × 9 = 18 (not (2×3)² = 36)."},
+  {t:"FDP",q:"Write 0.35 as a fraction in its simplest form.",o:["35/100","7/20","3/5","1/35"],a:1,e:"0.35 = 35/100; divide top and bottom by 5 → 7/20."},
+  {t:"Ratio",q:"Share £60 in the ratio 2 : 3.",o:["£20 and £40","£24 and £36","£30 and £30","£12 and £48"],a:1,e:"5 parts in total, each part = £12. 2 parts = £24, 3 parts = £36."},
+  {t:"Sequences",q:"What is the nth term of 5, 8, 11, 14, …?",o:["n + 3","3n + 2","5n","3n − 2"],a:1,e:"The difference is 3, so 3n; 3×1 = 3 and the first term is 5, so add 2."},
+  {t:"Units",q:"Convert 2.5 km to metres.",o:["25 m","250 m","2 500 m","25 000 m"],a:2,e:"1 km = 1000 m, so 2.5 × 1000 = 2500 m."},
+  {t:"Angles",q:"Two angles in a triangle are 50° and 65°. What is the third angle?",o:["55°","65°","75°","115°"],a:1,e:"Angles in a triangle sum to 180°: 180 − 50 − 65 = 65°."},
+  {t:"Equations",q:"Solve 3x − 7 = 11",o:["x = 4","x = 6","x = 18","x = 54"],a:1,e:"Add 7: 3x = 18. Divide by 3: x = 6."},
+  {t:"Area",q:"Find the area of a triangle with base 10 cm and height 6 cm.",o:["60 cm²","16 cm²","30 cm²","32 cm²"],a:2,e:"Area of a triangle = ½ × base × height = ½ × 10 × 6 = 30 cm²."},
+  {t:"Rounding",q:"Round 3.746 to 1 decimal place.",o:["3.7","3.8","3.75","4"],a:0,e:"Look at the second decimal (4): it is less than 5, so 3.7."},
+  {t:"Transformations",q:"Reflect the point (3, 2) in the x‑axis.",o:["(−3, 2)","(3, −2)","(2, 3)","(−3, −2)"],a:1,e:"Reflecting in the x‑axis changes the sign of the y‑coordinate."},
+  {t:"Averages",q:"Find the median of 4, 8, 2, 9, 6.",o:["4","5.8","6","7"],a:2,e:"Order the data: 2, 4, 6, 8, 9. The middle value is 6."},
+  {t:"HCF",q:"What is the HCF of 24 and 36?",o:["6","12","72","4"],a:1,e:"Factors of 24: 1,2,3,4,6,8,12,24. Factors of 36 include 12 and 18 but 12 is the highest common one."},
+  {t:"Negative numbers",q:"Work out (−3) × (−4)",o:["−12","12","−7","7"],a:1,e:"A negative multiplied by a negative gives a positive."},
+  {t:"Standard form",q:"Write 4500 in standard form.",o:["45 × 10²","4.5 × 10³","4.5 × 10⁴","0.45 × 10⁴"],a:1,e:"Standard form is A × 10ⁿ with 1 ≤ A < 10. 4500 = 4.5 × 1000."},
+  {t:"Probability",q:"A fair six‑sided dice is rolled. What is the probability of rolling a number greater than 4?",o:["1/6","1/3","1/2","2/3"],a:1,e:"Outcomes > 4 are 5 and 6: 2 out of 6 = 1/3."},
+ ]},
+ {name:"Set 2 – Year 8/9 topics (calculator allowed)", questions:[
+  {t:"LCM",q:"What is the LCM of 6 and 8?",o:["2","14","24","48"],a:2,e:"Multiples of 8: 8, 16, 24… 24 is the first that is also a multiple of 6."},
+  {t:"Factorising",q:"Factorise fully: 6x + 9",o:["3(2x + 3)","6(x + 9)","3(2x + 9)","x(6 + 9)"],a:0,e:"The HCF of 6x and 9 is 3: 3(2x + 3)."},
+  {t:"Rearranging",q:"Make x the subject of y = 3x + 2",o:["x = 3y − 2","x = (y − 2) ÷ 3","x = y ÷ 3 − 2","x = (y + 2) ÷ 3"],a:1,e:"Subtract 2 from both sides then divide by 3."},
+  {t:"Polygons",q:"What is the sum of the interior angles of a hexagon?",o:["540°","720°","900°","1080°"],a:1,e:"(n − 2) × 180 = 4 × 180 = 720°."},
+  {t:"Circles",q:"A circle has radius 7 cm. Its circumference (to 1 d.p.) is…",o:["22.0 cm","44.0 cm","153.9 cm","49.0 cm"],a:1,e:"C = 2πr = 2 × π × 7 ≈ 43.98 ≈ 44.0 cm."},
+  {t:"Straight lines",q:"What is the gradient of the line y = 2x − 5?",o:["−5","2","5","−2"],a:1,e:"In y = mx + c, m is the gradient and c is the y‑intercept."},
+  {t:"Scatter graphs",q:"Ice‑cream sales rise as the temperature rises. This is an example of…",o:["Negative correlation","No correlation","Positive correlation","Causation only"],a:2,e:"Both variables increase together → positive correlation."},
+  {t:"Error intervals",q:"x = 7.3 correct to 1 decimal place. Which is the error interval?",o:["7.2 ≤ x < 7.4","7.25 ≤ x < 7.35","7.25 < x ≤ 7.35","7.3 ≤ x < 7.4"],a:1,e:"Half of 0.1 is 0.05. Lower bound 7.25 (inclusive), upper bound 7.35 (exclusive)."},
+  {t:"Double brackets",q:"Expand (x + 3)(x + 5)",o:["x² + 15","x² + 8x + 15","x² + 8x + 8","2x + 8"],a:1,e:"x² + 5x + 3x + 15 = x² + 8x + 15."},
+  {t:"Factorising quadratics",q:"Factorise x² − 7x + 12",o:["(x − 3)(x − 4)","(x + 3)(x + 4)","(x − 2)(x − 6)","(x − 12)(x + 1)"],a:0,e:"Two numbers that multiply to +12 and add to −7: −3 and −4."},
+  {t:"Inequalities",q:"Solve 2x + 5 > 11",o:["x > 8","x > 3","x < 3","x ≥ 3"],a:1,e:"Subtract 5: 2x > 6. Divide by 2: x > 3."},
+  {t:"Simultaneous equations",q:"Solve: x + y = 10 and x − y = 4",o:["x = 6, y = 4","x = 7, y = 3","x = 3, y = 7","x = 5, y = 5"],a:1,e:"Add the equations: 2x = 14 → x = 7. Then y = 10 − 7 = 3."},
+  {t:"Pythagoras",q:"A right‑angled triangle has shorter sides 6 cm and 8 cm. The hypotenuse is…",o:["10 cm","14 cm","100 cm","7 cm"],a:0,e:"6² + 8² = 36 + 64 = 100, √100 = 10."},
+  {t:"Pythagoras",q:"The hypotenuse of a right‑angled triangle is 13 cm and one shorter side is 5 cm. The other side is…",o:["8 cm","18 cm","12 cm","√194 cm"],a:2,e:"13² − 5² = 169 − 25 = 144, √144 = 12 cm."},
+  {t:"Tree diagrams",q:"Two independent events have P(A) = 0.3 and P(B) = 0.5. What is P(A and B)?",o:["0.8","0.15","0.2","0.35"],a:1,e:"Multiply along the branches: 0.3 × 0.5 = 0.15."},
+  {t:"Mean from a table",q:"A table shows value 1 (frequency 2), value 2 (frequency 3), value 3 (frequency 5). What is the mean?",o:["2","2.3","2.5","3"],a:1,e:"Σfx = 2 + 6 + 15 = 23; Σf = 10; mean = 23 ÷ 10 = 2.3."},
+  {t:"Enlargement",q:"A shape is enlarged by scale factor 3. A side of 4 cm becomes…",o:["7 cm","12 cm","1.33 cm","9 cm"],a:1,e:"Multiply every length by the scale factor: 4 × 3 = 12 cm."},
+  {t:"Scale drawing",q:"On a 1 : 50 scale drawing a wall is 4 cm long. The real wall is…",o:["200 m","20 cm","2 m","50 cm"],a:2,e:"4 × 50 = 200 cm = 2 m."},
+  {t:"Proportion",q:"5 pens cost £1.20. How much do 8 pens cost?",o:["£1.92","£1.60","£2.40","£1.44"],a:0,e:"One pen = £0.24; 8 × 0.24 = £1.92."},
+  {t:"Circles",q:"The area of a circle with radius 5 cm (to 1 d.p.) is…",o:["31.4 cm²","78.5 cm²","15.7 cm²","25.0 cm²"],a:1,e:"A = πr² = π × 25 ≈ 78.5 cm²."},
+ ]},
+],
+"Biology": [
+ {name:"Set 1 – Cells, microscopy & transport", questions:[
+  {t:"Cell structure",q:"Which structure is found in plant cells but NOT in animal cells?",o:["Nucleus","Mitochondria","Cell wall","Ribosomes"],a:2,e:"Plant cells also have chloroplasts and a permanent vacuole, which animal cells lack."},
+  {t:"Bacterial cells",q:"Where is the genetic material in a bacterial cell?",o:["Inside a nucleus","Free in the cytoplasm as a single loop of DNA","Inside the mitochondria","In the cell wall"],a:1,e:"Bacteria are prokaryotes: no nucleus; a circular DNA loop plus small rings called plasmids."},
+  {t:"Cell structure",q:"In which organelle does aerobic respiration take place?",o:["Ribosome","Chloroplast","Mitochondrion","Vacuole"],a:2,e:"Mitochondria release energy through aerobic respiration."},
+  {t:"Specialised cells",q:"Which is NOT an adaptation of a sperm cell?",o:["A long tail for swimming","Many mitochondria for energy","Chloroplasts for photosynthesis","Enzymes in the head to digest the egg's outer layer"],a:2,e:"Chloroplasts are only found in plant cells."},
+  {t:"Magnification",q:"An image is 5 mm wide and the real cell is 0.01 mm wide. What is the magnification?",o:["×50","×500","×0.002","×5000"],a:1,e:"Magnification = image size ÷ real size = 5 ÷ 0.01 = 500."},
+  {t:"Cell types",q:"Bacteria are described as…",o:["Eukaryotic","Prokaryotic","Multicellular","Viruses"],a:1,e:"Prokaryotic cells are smaller and have no nucleus or membrane‑bound organelles."},
+  {t:"Culturing microorganisms",q:"Why are bacterial cultures in school labs incubated at a maximum of 25 °C?",o:["Bacteria cannot grow above 25 °C","To reduce the risk of growing pathogens harmful to humans","Because agar melts at 30 °C","To speed up growth"],a:1,e:"Human pathogens grow best at 37 °C; keeping cultures at 25 °C makes it less likely harmful bacteria will grow."},
+  {t:"Mitosis",q:"Mitosis produces…",o:["Four genetically different cells","Two genetically identical cells","One larger cell","Two cells with half the chromosomes"],a:1,e:"Mitosis gives two identical daughter cells for growth, repair and asexual reproduction."},
+  {t:"Chromosomes",q:"How many chromosomes are in a normal human body cell?",o:["23","46","92","12"],a:1,e:"46 chromosomes arranged in 23 pairs."},
+  {t:"Plant meristems",q:"Where are meristem tissues found in plants?",o:["In every leaf cell","In the tips of roots and shoots","Only in flowers","In the xylem"],a:1,e:"Meristem cells can differentiate into any plant cell type throughout the plant's life."},
+  {t:"Diffusion",q:"Diffusion is the net movement of particles…",o:["From low to high concentration using energy","From high to low concentration","Only through a partially permeable membrane","Only in liquids"],a:1,e:"Diffusion is passive – down the concentration gradient – and happens in gases and solutions."},
+  {t:"Diffusion",q:"Which change INCREASES the rate of diffusion?",o:["Lower temperature","Smaller surface area","A steeper concentration gradient","A thicker membrane"],a:2,e:"Rate increases with higher temperature, larger surface area, shorter distance and a bigger concentration difference."},
+  {t:"Osmosis",q:"Osmosis is the movement of…",o:["Mineral ions into root hair cells","Water from a dilute to a concentrated solution through a partially permeable membrane","Glucose from the gut into the blood","Oxygen into cells"],a:1,e:"Osmosis is specifically the diffusion of water across a partially permeable membrane."},
+  {t:"Active transport",q:"Active transport requires…",o:["Energy from respiration","A concentration gradient from high to low","Sunlight","A cell wall"],a:0,e:"It moves substances against the concentration gradient using energy released by respiration."},
+  {t:"SA:V ratio",q:"As an organism gets larger, its surface area to volume ratio…",o:["Increases","Decreases","Stays the same","Doubles"],a:1,e:"Larger organisms therefore need exchange surfaces and transport systems."},
+  {t:"Osmosis calculations",q:"A potato cylinder's mass changes from 5.0 g to 4.5 g. What is the percentage change?",o:["−5%","−10%","−0.5%","+10%"],a:1,e:"Change = −0.5 g. (−0.5 ÷ 5.0) × 100 = −10%. Mass fell, so water left the cells."},
+  {t:"Specialised cells",q:"A nerve cell is adapted by having…",o:["A long axon to carry impulses over distances","Many chloroplasts","A tail","No nucleus"],a:0,e:"Nerve cells also have branched dendrites to connect with other cells."},
+  {t:"Cell structure",q:"What is the function of ribosomes?",o:["Protein synthesis","Photosynthesis","Respiration","Storing water"],a:0,e:"Ribosomes are the site of protein synthesis."},
+  {t:"Stem cells",q:"Embryonic stem cells can differentiate into…",o:["Only blood cells","Any type of human cell","Only nerve cells","Only muscle cells"],a:1,e:"Adult stem cells (e.g. bone marrow) are more limited, mostly forming blood cells."},
+  {t:"Active transport",q:"Root hair cells absorb mineral ions from dilute soil solution by…",o:["Osmosis","Diffusion","Active transport","Evaporation"],a:2,e:"Minerals are at a lower concentration in the soil than in the root, so energy is needed."},
+ ]},
+ {name:"Set 2 – Cell cycle, stem cells & transport in action", questions:[
+  {t:"Cell structure",q:"What is the function of the cell membrane?",o:["Supports and strengthens the cell","Controls what enters and leaves the cell","Site of respiration","Contains chlorophyll"],a:1,e:"The cell wall (plants) gives support; the membrane controls movement in and out."},
+  {t:"Cell structure",q:"Chloroplasts contain chlorophyll, which…",o:["Absorbs light for photosynthesis","Digests food","Stores DNA","Releases energy by respiration"],a:0,e:"Photosynthesis happens in the chloroplasts."},
+  {t:"Bacterial cells",q:"Plasmids are…",o:["Small rings of DNA in bacteria","Protein‑making organelles","Hairs for movement","Bacterial cell walls"],a:0,e:"Plasmids are separate from the main DNA loop and can carry extra genes."},
+  {t:"Units",q:"How many micrometres (µm) are in 1 mm?",o:["10","100","1 000","1 000 000"],a:2,e:"1 mm = 1000 µm. Always convert to the same units before magnification calculations."},
+  {t:"Microscopy",q:"Compared with a light microscope, an electron microscope has…",o:["Lower magnification","Higher magnification and resolution","Colour images","Cheaper, portable design"],a:1,e:"Electron microscopes let us see sub‑cellular structures such as ribosomes and mitochondria in detail."},
+  {t:"Culturing microorganisms",q:"Why is an inoculating loop passed through a Bunsen flame before use?",o:["To warm the agar","To kill unwanted microorganisms on the loop","To make the bacteria grow faster","To bend the loop"],a:1,e:"This is part of aseptic technique – preventing contamination of the culture."},
+  {t:"Cell cycle",q:"During which stage of the cell cycle is DNA replicated?",o:["Mitosis","The growth stage before mitosis (interphase)","Cytokinesis","Fertilisation"],a:1,e:"The cell grows, increases organelles and copies its DNA before mitosis begins."},
+  {t:"Cell cycle",q:"The final step of the cell cycle, where the cytoplasm and membrane divide, is called…",o:["Interphase","Cytokinesis","Replication","Differentiation"],a:1,e:"Sequence: growth & DNA replication → mitosis → cytokinesis."},
+  {t:"Mitosis",q:"Mitosis is important for…",o:["Producing gametes","Growth and repair of tissues","Making different species","Producing variation"],a:1,e:"Also used in asexual reproduction. Gametes are made by meiosis."},
+  {t:"Stem cells",q:"Adult stem cells in bone marrow can form…",a:1,o:["Any cell type","Blood cells","Plant cells","Egg cells"],e:"Adult stem cells are more limited than embryonic stem cells."},
+  {t:"Stem cells",q:"In therapeutic cloning, an embryo is made with the same genes as the patient so that…",o:["It grows faster","The stem cells are not rejected by the patient's body","It can photosynthesise","No ethical issues arise"],a:1,e:"Cells from a genetically identical embryo would not be rejected; ethical objections still exist."},
+  {t:"Diffusion",q:"Oxygen moving from the lungs into the blood is an example of…",o:["Osmosis","Active transport","Diffusion","Translocation"],a:2,e:"Oxygen moves down its concentration gradient without using energy."},
+  {t:"Diffusion",q:"Which does NOT affect the rate of diffusion?",o:["Concentration gradient","Temperature","Surface area of the membrane","The colour of the cell"],a:3,e:"Colour has no effect; gradient, temperature and surface area all do."},
+  {t:"Osmosis",q:"A plant cell placed in pure water becomes…",o:["Flaccid","Plasmolysed","Turgid","Burst"],a:2,e:"Water enters by osmosis; the cell wall stops it bursting and it becomes firm (turgid)."},
+  {t:"Osmosis",q:"An animal cell placed in pure water will…",o:["Become turgid","Swell and may burst","Shrink","Stay exactly the same"],a:1,e:"Animal cells have no cell wall, so too much water entering causes them to burst (lysis)."},
+  {t:"Active transport",q:"Glucose is absorbed from the gut into the blood even when blood glucose is higher. This uses…",o:["Diffusion","Osmosis","Active transport","Evaporation"],a:2,e:"Moving against the concentration gradient requires energy from respiration."},
+  {t:"Specialised cells",q:"Muscle cells contain many mitochondria because…",o:["They need lots of energy to contract","They make proteins","They store water","They carry impulses"],a:0,e:"Mitochondria release energy for contraction."},
+  {t:"Specialised cells",q:"A root hair cell has a large surface area to…",o:["Photosynthesise","Absorb water and minerals efficiently","Store starch","Move through soil"],a:1,e:"The hair‑like projection increases the surface area in contact with soil."},
+  {t:"Magnification",q:"A microscope magnifies ×400. The image of a cell is 20 mm long. The real length is…",o:["0.05 mm","8000 mm","0.5 mm","5 mm"],a:0,e:"Real size = image ÷ magnification = 20 ÷ 400 = 0.05 mm (50 µm)."},
+  {t:"Mitosis",q:"During mitosis…",o:["Chromosomes are copied and one set is pulled to each end of the cell before the nucleus divides","The cell wall breaks down","DNA is destroyed","The cell shrinks"],a:0,e:"This produces two nuclei, each with a full set of chromosomes."},
+ ]},
+],
+"Chemistry": [
+ {name:"Set 1 – Atomic structure & the periodic table", questions:[
+  {t:"Atomic model",q:"Who proposed the 'plum pudding' model of the atom?",o:["Ernest Rutherford","J.J. Thomson","Niels Bohr","John Dalton"],a:1,e:"Thomson discovered the electron and pictured a ball of positive charge with electrons embedded in it."},
+  {t:"Atomic model",q:"Rutherford's alpha‑scattering experiment showed that…",o:["Atoms are solid spheres","Electrons are in fixed shells","Mass and positive charge are concentrated in a tiny central nucleus","Atoms contain neutrons"],a:2,e:"Most alpha particles passed through; a few bounced back – leading to the nuclear model."},
+  {t:"Atomic model",q:"Niels Bohr improved the nuclear model by suggesting…",o:["Electrons orbit the nucleus at specific distances (energy levels)","The nucleus contains neutrons","Atoms cannot be divided","Electrons are spread evenly"],a:0,e:"Bohr's shells explained experimental observations."},
+  {t:"Atomic model",q:"James Chadwick is credited with discovering the…",o:["Electron","Proton","Neutron","Nucleus"],a:2,e:"Chadwick's work (1932) provided evidence for neutral particles in the nucleus."},
+  {t:"Subatomic particles",q:"What is the relative charge of a proton?",o:["0","−1","+1","+2"],a:2,e:"Proton +1, neutron 0, electron −1."},
+  {t:"Subatomic particles",q:"The relative mass of an electron is…",o:["1","Very small (about 1/2000)","2","Equal to a proton"],a:1,e:"Protons and neutrons each have a relative mass of 1; electrons have negligible mass."},
+  {t:"Atomic number",q:"The atomic number of an element is the number of…",o:["Neutrons","Protons","Electrons plus neutrons","Shells"],a:1,e:"Atomic number = protons (= electrons in a neutral atom)."},
+  {t:"Mass number",q:"The mass number is the…",o:["Number of protons","Number of electrons","Total number of protons and neutrons","Mass in grams"],a:2,e:"Neutrons = mass number − atomic number."},
+  {t:"Calculations",q:"Sodium‑23 has atomic number 11. How many neutrons does it have?",o:["11","12","23","34"],a:1,e:"23 − 11 = 12 neutrons."},
+  {t:"Isotopes",q:"Isotopes are atoms of the same element with…",o:["Different numbers of protons","Different numbers of neutrons","Different numbers of electrons","Different atomic numbers"],a:1,e:"Same protons (same element), different neutrons → different mass numbers."},
+  {t:"Electronic structure",q:"The electronic structure of sodium (atomic number 11) is…",o:["2,9","2,8,1","8,2,1","2,8,8"],a:1,e:"Shells fill 2, then 8, then 8."},
+  {t:"Electronic structure",q:"What is the maximum number of electrons in the first shell?",o:["1","2","8","18"],a:1,e:"First shell holds 2; second and third hold 8 each (at GCSE)."},
+  {t:"Periodic table history",q:"Mendeleev's periodic table was successful because he…",o:["Ordered elements by atomic number","Left gaps for undiscovered elements and predicted their properties","Discovered the noble gases","Used electron shells"],a:1,e:"He ordered by atomic weight but swapped some and left gaps – later elements fitted his predictions."},
+  {t:"Periodic table layout",q:"The modern periodic table is arranged in order of…",o:["Atomic mass","Atomic number","Alphabetical name","Date of discovery"],a:1,e:"Ordering by proton number resolved the problems with Mendeleev's mass ordering."},
+  {t:"Periodic table layout",q:"The group number of an element tells you…",o:["The number of shells","The number of electrons in the outer shell","The number of neutrons","Its melting point"],a:1,e:"Elements in a group have similar properties because they have the same number of outer electrons."},
+  {t:"Group 0",q:"Noble gases are unreactive because…",o:["They are gases","They have a full outer shell of electrons","They have no electrons","They are very dense"],a:1,e:"A stable full outer shell means no tendency to gain, lose or share electrons."},
+  {t:"Group 1",q:"Going down Group 1, reactivity…",o:["Increases","Decreases","Stays the same","Becomes zero"],a:0,e:"The outer electron is further from the nucleus and more easily lost."},
+  {t:"Group 7",q:"Going down Group 7, reactivity…",o:["Increases","Decreases","Stays the same","Doubles each element"],a:1,e:"It is harder to attract an extra electron when the outer shell is further from the nucleus."},
+  {t:"Group 1",q:"Sodium reacts with water to form…",o:["Sodium oxide and oxygen","Sodium hydroxide and hydrogen","Sodium chloride and water","Sodium carbonate"],a:1,e:"2Na + 2H₂O → 2NaOH + H₂ (fizzing as hydrogen is released)."},
+  {t:"Metals",q:"Where are metals found in the periodic table?",o:["Top right","Left and centre","Only in Group 0","Only in Group 7"],a:1,e:"Non‑metals are towards the top right; the stepped line divides them."},
+ ]},
+ {name:"Set 2 – Isotopes, electrons & group trends", questions:[
+  {t:"Atom size",q:"The radius of a typical atom is about…",o:["0.1 nm (1 × 10⁻¹⁰ m)","1 mm","1 × 10⁻¹⁴ m","0.1 mm"],a:0,e:"The nucleus is less than 1/10 000 of this radius."},
+  {t:"Charge",q:"Atoms have no overall charge because…",o:["They have no electrons","They have equal numbers of protons and electrons","Neutrons cancel the protons","They are very small"],a:1,e:"Positive protons balance negative electrons."},
+  {t:"Atomic model",q:"John Dalton described atoms as…",o:["Tiny solid spheres that cannot be divided","Plum puddings","Mostly empty space","Clouds of electrons"],a:0,e:"Dalton's early‑1800s model came before the discovery of subatomic particles."},
+  {t:"Atomic model",q:"In the alpha‑scattering experiment most particles passed straight through the gold foil because…",o:["Gold is soft","The atom is mostly empty space","Alpha particles are negative","The foil was very thick"],a:1,e:"Only a tiny fraction hit the dense positive nucleus and were deflected."},
+  {t:"Isotopes",q:"Chlorine‑35 and chlorine‑37 differ in their number of…",o:["Protons","Electrons","Neutrons","Shells"],a:2,e:"Both have 17 protons; they have 18 and 20 neutrons respectively."},
+  {t:"Relative atomic mass",q:"Chlorine's relative atomic mass is 35.5 because…",o:["Atoms contain half neutrons","It is an average of its isotopes weighted by abundance","Chlorine is a gas","It has 35.5 protons"],a:1,e:"About 75% Cl‑35 and 25% Cl‑37 give an average of 35.5."},
+  {t:"Electronic structure",q:"Which element has the electronic structure 2,8,7?",o:["Fluorine","Chlorine","Sulfur","Argon"],a:1,e:"2 + 8 + 7 = 17 electrons = 17 protons = chlorine."},
+  {t:"Electronic structure",q:"The element with electronic structure 2,8,8 is…",o:["Neon","Potassium","Argon","Calcium"],a:2,e:"18 electrons → argon, a noble gas with a full outer shell."},
+  {t:"Periodic table layout",q:"The period (row) number tells you…",o:["The number of outer electrons","The number of occupied electron shells","The number of neutrons","The density"],a:1,e:"E.g. sodium (2,8,1) is in Period 3 because it has 3 shells."},
+  {t:"Group 7",q:"Halogens exist as…",o:["Single atoms","Diatomic molecules (e.g. Cl₂)","Giant lattices","Positive ions"],a:1,e:"F₂, Cl₂, Br₂, I₂ are all molecules of two atoms."},
+  {t:"Group 7",q:"Which halogen is a liquid at room temperature?",o:["Fluorine","Chlorine","Bromine","Iodine"],a:2,e:"F and Cl are gases, Br is an orange‑brown liquid, I is a grey solid."},
+  {t:"Group 7",q:"Chlorine + potassium bromide → potassium chloride + bromine. This is a…",o:["Neutralisation","Displacement reaction","Combustion","Decomposition"],a:1,e:"A more reactive halogen displaces a less reactive one from its salt."},
+  {t:"Group 1",q:"When a Group 1 metal is freshly cut it is shiny but quickly goes dull because…",o:["It melts","It reacts with oxygen in the air","It absorbs water","Light bleaches it"],a:1,e:"Alkali metals tarnish rapidly, forming a layer of metal oxide."},
+  {t:"Group 1",q:"Which is the MOST reactive?",o:["Lithium","Sodium","Potassium","All equally reactive"],a:2,e:"Reactivity increases down Group 1."},
+  {t:"Group 7",q:"Which is the MOST reactive halogen?",o:["Fluorine","Chlorine","Bromine","Iodine"],a:0,e:"Reactivity decreases down Group 7, so fluorine at the top is most reactive."},
+  {t:"Reactivity trends",q:"Why does reactivity increase down Group 1?",o:["The atoms get smaller","The outer electron is further from the nucleus and more easily lost","More protons attract electrons","The metals get harder"],a:1,e:"Greater distance and shielding weaken the attraction between nucleus and outer electron."},
+  {t:"Group 0",q:"Going down Group 0, boiling points…",o:["Increase","Decrease","Stay the same","Are all below −270 °C"],a:0,e:"Boiling point rises with relative atomic mass."},
+  {t:"Metals",q:"Which is a typical property of metals?",o:["Brittle","Poor conductor of heat","Good conductor of electricity","Low melting point"],a:2,e:"Metals are also malleable, shiny and usually have high melting points."},
+  {t:"Metals",q:"When metals react they form…",o:["Positive ions by losing electrons","Negative ions by gaining electrons","Molecules","No ions"],a:0,e:"Non‑metals tend to gain electrons and form negative ions."},
+  {t:"Periodic table history",q:"Newlands noticed that every eighth element had similar properties. This was called the…",o:["Law of octaves","Law of triads","Aufbau principle","Octet rule"],a:0,e:"His 'law of octaves' was mocked at the time but foreshadowed periodic groups."},
+ ]},
+],
+"Physics": [
+ {name:"Set 1 – Energy stores, equations & heating", questions:[
+  {t:"Energy stores",q:"A stretched spring stores energy in which store?",o:["Kinetic","Elastic potential","Thermal","Chemical"],a:1,e:"Stretched or compressed objects store elastic potential energy."},
+  {t:"Conservation of energy",q:"The principle of conservation of energy states that energy…",o:["Can be created but not destroyed","Cannot be created or destroyed, only transferred","Always disappears as heat","Is always useful"],a:1,e:"Energy can be transferred, stored or dissipated but the total stays constant."},
+  {t:"Kinetic energy",q:"A 2 kg ball moves at 3 m/s. Its kinetic energy is…",o:["3 J","6 J","9 J","18 J"],a:2,e:"Eₖ = ½mv² = ½ × 2 × 3² = ½ × 2 × 9 = 9 J."},
+  {t:"GPE",q:"A 5 kg box is lifted 10 m (g = 9.8 N/kg). The GPE gained is…",o:["50 J","490 J","98 J","4.9 J"],a:1,e:"Eₚ = mgh = 5 × 9.8 × 10 = 490 J."},
+  {t:"Elastic energy",q:"A spring with spring constant 100 N/m is stretched 0.2 m. The elastic potential energy is…",o:["20 J","2 J","4 J","10 J"],a:1,e:"Eₑ = ½ke² = ½ × 100 × 0.2² = ½ × 100 × 0.04 = 2 J."},
+  {t:"Specific heat capacity",q:"Specific heat capacity is the energy needed to raise the temperature of…",o:["1 g of a substance by 10 °C","1 kg of a substance by 1 °C","Any mass by 1 °C","1 kg to boiling point"],a:1,e:"Units are J/kg °C."},
+  {t:"Specific heat capacity",q:"2 kg of water (c = 4200 J/kg °C) is heated by 10 °C. Energy needed is…",o:["8 400 J","42 000 J","84 000 J","840 J"],a:2,e:"ΔE = mcΔθ = 2 × 4200 × 10 = 84 000 J."},
+  {t:"Power",q:"The unit of power is the…",o:["Joule","Newton","Watt","Kilogram"],a:2,e:"1 watt = 1 joule per second."},
+  {t:"Power",q:"A motor transfers 3000 J in 60 s. Its power is…",o:["50 W","180 000 W","500 W","20 W"],a:0,e:"P = E ÷ t = 3000 ÷ 60 = 50 W."},
+  {t:"Efficiency",q:"A device takes in 200 J and usefully transfers 50 J. Its efficiency is…",o:["4%","25%","40%","75%"],a:1,e:"Efficiency = useful ÷ total = 50 ÷ 200 = 0.25 = 25%."},
+  {t:"Sankey diagrams",q:"In a Sankey diagram, the width of each arrow represents…",o:["The time taken","The amount of energy","The temperature","The speed"],a:1,e:"Useful energy continues straight on; wasted energy branches off (usually downwards)."},
+  {t:"Energy resources",q:"Which energy resource is renewable?",o:["Coal","Natural gas","Wind","Nuclear"],a:2,e:"Renewable resources are replenished as they are used: wind, solar, hydro, tidal, wave, geothermal, biofuel."},
+  {t:"Energy resources",q:"Which is a non‑renewable energy resource?",o:["Solar","Natural gas","Tidal","Geothermal"],a:1,e:"Fossil fuels (coal, oil, gas) and nuclear fuel are non‑renewable."},
+  {t:"Environmental impact",q:"Burning fossil fuels releases carbon dioxide, which contributes to…",o:["Acid rain only","Global warming / climate change","Ozone repair","Radioactive waste"],a:1,e:"Sulfur dioxide from fossil fuels causes acid rain; CO₂ is a greenhouse gas."},
+  {t:"Conduction",q:"Conduction mainly occurs in…",o:["Solids","Liquids","Gases","A vacuum"],a:0,e:"Vibrating particles pass energy to their neighbours; free electrons make metals especially good conductors."},
+  {t:"Convection",q:"Convection can occur in…",o:["Solids only","Liquids and gases","A vacuum","Metals only"],a:1,e:"Particles must be free to move so convection only happens in fluids."},
+  {t:"Infrared radiation",q:"Which method of energy transfer can travel through a vacuum?",o:["Conduction","Convection","Infrared radiation","Evaporation"],a:2,e:"That is how energy from the Sun reaches Earth."},
+  {t:"Thermal insulation",q:"Which measure best reduces heat loss through the walls of a house?",o:["Cavity wall insulation","Opening windows","Painting walls black","Removing carpets"],a:0,e:"Foam in the cavity traps air, reducing conduction and convection."},
+  {t:"Reducing waste",q:"Lubricating moving parts reduces unwanted energy transfer caused by…",o:["Gravity","Friction","Radiation","Magnetism"],a:1,e:"Friction transfers energy to the thermal store of the surroundings."},
+  {t:"Energy transfers",q:"As a ball falls, energy is transferred from…",o:["Kinetic to gravitational potential","Gravitational potential to kinetic","Chemical to thermal","Elastic to chemical"],a:1,e:"Height decreases (GPE falls) while speed increases (KE rises)."},
+ ]},
+ {name:"Set 2 – Calculations, resources & insulation", questions:[
+  {t:"Energy stores",q:"Food and fuels store energy in the…",o:["Kinetic store","Chemical store","Nuclear store","Magnetic store"],a:1,e:"Chemical energy is released in reactions such as respiration and combustion."},
+  {t:"Energy transfers",q:"In a battery‑powered torch, energy is transferred from the chemical store mainly by…",o:["Heating only","Electrical working, then light (radiation)","Mechanical working","Sound"],a:1,e:"Electric current carries energy to the bulb, which radiates light (and some thermal energy)."},
+  {t:"Kinetic energy",q:"If the speed of an object doubles, its kinetic energy…",o:["Doubles","Halves","Quadruples (×4)","Stays the same"],a:2,e:"Eₖ depends on v², so 2² = 4 times the energy."},
+  {t:"Kinetic energy",q:"A 0.5 kg ball travels at 4 m/s. Its kinetic energy is…",o:["2 J","4 J","8 J","1 J"],a:1,e:"½ × 0.5 × 4² = ½ × 0.5 × 16 = 4 J."},
+  {t:"GPE",q:"A 60 kg student climbs 5 m of stairs (g = 9.8 N/kg). GPE gained is…",o:["300 J","2 940 J","65 J","29 400 J"],a:1,e:"60 × 9.8 × 5 = 2940 J."},
+  {t:"Rearranging",q:"A 2 kg object has 100 J of kinetic energy. Its speed is…",o:["50 m/s","10 m/s","25 m/s","5 m/s"],a:1,e:"v = √(2E ÷ m) = √(200 ÷ 2) = √100 = 10 m/s."},
+  {t:"Specific heat capacity",q:"Water's high specific heat capacity makes it useful for…",o:["Cooling drinks instantly","Storing and carrying thermal energy, e.g. in central heating","Insulating lofts","Lubricating engines"],a:1,e:"It can absorb a lot of energy for a small temperature rise."},
+  {t:"Power",q:"A 2 kW kettle runs for 120 s. Energy transferred is…",o:["240 J","2 400 J","240 000 J","16.7 J"],a:2,e:"E = P × t = 2000 W × 120 s = 240 000 J."},
+  {t:"Efficiency",q:"A motor with efficiency 0.6 has a power input of 500 W. Its useful power output is…",o:["300 W","833 W","200 W","60 W"],a:0,e:"Useful output = 0.6 × 500 = 300 W."},
+  {t:"Dissipation",q:"Wasted energy from a device is usually…",o:["Destroyed","Dissipated as thermal energy to the surroundings","Stored for later","Turned into light"],a:1,e:"It spreads out and becomes less useful but is not lost."},
+  {t:"Energy resources",q:"Which resource is reliable and produces no CO₂ in use, but creates radioactive waste?",o:["Wind","Solar","Nuclear","Biofuel"],a:2,e:"Nuclear power stations have high decommissioning costs and waste that stays hazardous for many years."},
+  {t:"Energy resources",q:"A disadvantage of solar power is that it…",o:["Produces greenhouse gases","Is unreliable because it depends on the weather and daylight","Uses up fuel quickly","Causes acid rain"],a:1,e:"No fuel costs and no pollution in use, but output varies."},
+  {t:"Environmental impact",q:"An environmental impact of hydroelectric power is…",o:["Flooding valleys and destroying habitats","Releasing radioactive waste","Producing sulfur dioxide","Using up fossil fuels"],a:0,e:"Dams can also affect fish migration and local communities."},
+  {t:"Energy demand",q:"Global energy demand is…",o:["Falling rapidly","Increasing as population and development grow","Constant since 1900","Only met by renewables"],a:1,e:"Hence the push to increase renewable supply and improve efficiency."},
+  {t:"Conduction",q:"Metals are good thermal conductors because they have…",o:["Free electrons that transfer energy quickly","No particles","Large gaps between atoms","Low density"],a:0,e:"Free electrons move through the metal, colliding and passing on energy faster than vibrations alone."},
+  {t:"Convection",q:"In a convection current, heated fluid…",o:["Contracts and sinks","Expands, becomes less dense and rises","Stays still","Turns into a solid"],a:1,e:"Cooler, denser fluid sinks to replace it, setting up a circulating current."},
+  {t:"Infrared radiation",q:"Shiny silver surfaces are…",o:["Good absorbers of infrared","Good emitters of infrared","Poor absorbers and poor emitters of infrared","Good conductors only"],a:2,e:"Matt black surfaces are the best absorbers and emitters."},
+  {t:"Thermal insulation",q:"Double glazing reduces heat loss because…",o:["Glass is a perfect insulator","A trapped layer of air or gas between the panes reduces conduction and convection","It reflects sound","It blocks all light"],a:1,e:"Trapped gas is a poor conductor and cannot circulate freely."},
+  {t:"Thermal insulation",q:"Which material is the best thermal insulator?",o:["Copper","Aluminium","Fibreglass wool","Steel"],a:2,e:"Materials with low thermal conductivity (trapping air) are used for loft insulation."},
+  {t:"Thermal insulation",q:"A thicker wall made of a material with lower thermal conductivity will…",o:["Lose energy faster","Reduce the rate of energy transfer through it","Have no effect","Increase convection"],a:1,e:"Rate of cooling depends on thickness and thermal conductivity of the walls."},
+ ]},
+],
+};
+// ============================== END OF QUESTION BANK ==============================
+
+const SUBJECTS = Object.keys(QUESTION_BANK);
+const STORE_KEY = 'y9quiz_progress_v1';
+// Storage may be unavailable in sandboxed iframes – fall back to in‑memory progress.
+function loadProgress() { try { return JSON.parse(window.localStorage.getItem(STORE_KEY) || '{}'); } catch (e) { return {}; } }
+let progress = loadProgress();
+const saveProgress = () => { try { window.localStorage.setItem(STORE_KEY, JSON.stringify(progress)); } catch (e) { /* in‑memory only */ } };
+window.addEventListener('error', ev => { const d = document.getElementById('setPicker'); if (d) d.innerHTML = `<div class="text-sm text-[var(--error)]">Something went wrong: ${ev.message}</div>`; });
+
+let state = {subject: SUBJECTS[0], setIdx: 0, qIdx: 0, score: 0, order: [], wrong: [], answered: false};
+
+const $ = id => document.getElementById(id);
+const shuffle = arr => { const a = arr.slice(); for (let i = a.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+
+function renderTabs() {
+  $('tabs').innerHTML = SUBJECTS.map(s => `<button data-s="${s}" class="px-3 py-1.5 text-sm rounded-t-md ${s===state.subject ? 'bg-[var(--card)] border border-b-0 border-[var(--border)] font-medium' : 'text-[var(--muted-foreground)]'}">${s}</button>`).join('');
+  $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { state.subject = b.dataset.s; showSets(); });
+}
+
+function isUnlocked(subject, i) {
+  if (i === 0) return true;
+  const p = progress[subject] || {};
+  return p[i-1] !== undefined;
+}
+
+function showSets() {
+  renderTabs();
+  $('quiz').classList.add('hidden'); $('summary').classList.add('hidden'); $('setPicker').classList.remove('hidden');
+  const sets = QUESTION_BANK[state.subject];
+  const p = progress[state.subject] || {};
+  $('setPicker').innerHTML = sets.map((set, i) => {
+    const unlocked = isUnlocked(state.subject, i);
+    const best = p[i];
+    const status = best !== undefined ? `<span class="text-xs text-[var(--success)]">✓ Best ${best}/${set.questions.length}</span>` : unlocked ? `<span class="text-xs text-[var(--muted-foreground)]">Not started</span>` : `<span class="text-xs text-[var(--muted-foreground)]">🔒 Complete the previous set to unlock</span>`;
+    return `<div class="flex items-center justify-between gap-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 ${unlocked?'':'opacity-60'}">
+      <div class="min-w-0"><div class="text-sm font-medium truncate">${set.name}</div><div>${status} <span class="text-xs text-[var(--muted-foreground)]">· ${set.questions.length} questions</span></div></div>
+      <button data-i="${i}" ${unlocked?'':'disabled'} class="shrink-0 px-3 py-1.5 text-sm rounded-lg ${unlocked?'bg-[var(--primary)] text-[var(--primary-foreground)]':'bg-[var(--border)] text-[var(--muted-foreground)] cursor-not-allowed'}">${best!==undefined?'Retry':'Start'}</button></div>`;
+  }).join('') + `<p class="text-xs text-[var(--muted-foreground)] pt-1">Finish a set to unlock the next one. Ask for more sets at any time and they will appear here.</p>`;
+  $('setPicker').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => startSet(+b.dataset.i));
+}
+
+function startSet(i) {
+  state.setIdx = i; state.qIdx = 0; state.score = 0; state.wrong = [];
+  state.order = shuffle(QUESTION_BANK[state.subject][i].questions.map((_, k) => k));
+  $('setPicker').classList.add('hidden'); $('summary').classList.add('hidden'); $('quiz').classList.remove('hidden');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const set = QUESTION_BANK[state.subject][state.setIdx];
+  const q = set.questions[state.order[state.qIdx]];
+  state.answered = false;
+  $('progressText').textContent = `${state.subject} · ${set.name.split(' – ')[0]} · Q${state.qIdx+1} of ${set.questions.length}`;
+  $('scoreText').textContent = `Score ${state.score}`;
+  $('bar').style.width = `${(state.qIdx/set.questions.length)*100}%`;
+  $('topicTag').textContent = q.t;
+  $('qText').textContent = q.q;
+  $('feedback').classList.add('hidden'); $('nextBtn').classList.add('hidden');
+  const opts = shuffle(q.o.map((text, k) => ({text, correct: k===q.a})));
+  $('options').innerHTML = opts.map((o, k) => `<button data-k="${k}" class="opt text-left px-3 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-sm"><span class="font-mono text-[var(--muted-foreground)] mr-2">${'ABCD'[k]}</span>${o.text}</button>`).join('');
+  $('options').querySelectorAll('.opt').forEach((b, k) => b.onclick = () => answer(k, opts, q));
+}
+
+function answer(k, opts, q) {
+  if (state.answered) return; state.answered = true;
+  const correct = opts[k].correct;
+  if (correct) state.score++; else state.wrong.push({q, chosen: opts[k].text});
+  $('options').querySelectorAll('.opt').forEach((b, i) => {
+    b.disabled = true;
+    if (opts[i].correct) { b.classList.add('border-[var(--success)]'); b.style.boxShadow = 'inset 0 0 0 1px var(--success)'; }
+    else if (i === k) { b.classList.add('border-[var(--error)]'); b.style.boxShadow = 'inset 0 0 0 1px var(--error)'; }
+    else b.classList.add('opacity-60');
+  });
+  const fb = $('feedback');
+  fb.className = `text-sm rounded-lg p-3 border ${correct ? 'border-[var(--success)]' : 'border-[var(--error)]'}`;
+  fb.innerHTML = `<div class="font-medium mb-1">${correct ? '✅ Correct!' : '❌ Not quite.'}</div><div class="text-[var(--muted-foreground)]">${q.e}</div>`;
+  $('scoreText').textContent = `Score ${state.score}`;
+  const last = state.qIdx === QUESTION_BANK[state.subject][state.setIdx].questions.length - 1;
+  $('nextBtn').textContent = last ? 'See results →' : 'Next →';
+  $('nextBtn').classList.remove('hidden');
+  $('nextBtn').focus();
+}
+
+$('nextBtn').onclick = () => {
+  const total = QUESTION_BANK[state.subject][state.setIdx].questions.length;
+  if (state.qIdx < total - 1) { state.qIdx++; renderQuestion(); } else finishSet();
+};
+$('backBtn').onclick = showSets;
+$('resetBtn').onclick = () => { progress = {}; saveProgress(); showSets(); };
+
+function finishSet() {
+  const sets = QUESTION_BANK[state.subject];
+  const set = sets[state.setIdx];
+  const total = set.questions.length;
+  progress[state.subject] = progress[state.subject] || {};
+  progress[state.subject][state.setIdx] = Math.max(progress[state.subject][state.setIdx] || 0, state.score);
+  saveProgress();
+  const pct = Math.round(state.score/total*100);
+  const next = state.setIdx + 1 < sets.length;
+  const msg = pct >= 80 ? 'Excellent – exam ready on this set!' : pct >= 60 ? 'Good work – review the ones you missed.' : 'Keep going – re‑read the explanations and retry.';
+  $('quiz').classList.add('hidden'); $('summary').classList.remove('hidden');
+  $('summary').innerHTML = `
+    <div class="text-center space-y-1">
+      <div class="text-xs uppercase tracking-wide text-[var(--muted-foreground)]">${state.subject} · ${set.name}</div>
+      <div class="text-3xl font-semibold">${state.score} / ${total}</div>
+      <div class="text-sm text-[var(--muted-foreground)]">${pct}% · ${msg}</div>
+    </div>
+    ${state.wrong.length ? `<div class="space-y-2"><div class="text-sm font-medium">Review (${state.wrong.length})</div>${state.wrong.map(w => `<div class="text-sm border border-[var(--border)] rounded-lg p-3 space-y-1"><div class="font-medium">${w.q.q}</div><div class="text-[var(--error)]">You chose: ${w.chosen}</div><div class="text-[var(--success)]">Answer: ${w.q.o[w.q.a]}</div><div class="text-xs text-[var(--muted-foreground)]">${w.q.e}</div></div>`).join('')}</div>` : `<div class="text-center text-sm text-[var(--success)]">Perfect score – nothing to review! 🎉</div>`}
+    <div class="flex flex-wrap gap-2 justify-center pt-2">
+      <button id="retrySet" class="px-4 py-2 text-sm rounded-lg border border-[var(--border)]">Retry this set</button>
+      ${next ? `<button id="nextSet" class="px-4 py-2 text-sm rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">Start ${sets[state.setIdx+1].name.split(' – ')[0]} →</button>` : `<button id="toSets" class="px-4 py-2 text-sm rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">All sets done – choose a subject</button>`}
+    </div>`;
+  $('retrySet').onclick = () => startSet(state.setIdx);
+  if (next) $('nextSet').onclick = () => startSet(state.setIdx + 1); else $('toSets').onclick = showSets;
+}
+
+showSets();
+</script>
+</body>
+</html>
