@@ -28,12 +28,16 @@
 
   <!-- Header -->
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <div>
-      <h1 class="text-lg font-semibold">Year 9 Revision Quiz</h1>
-      <p class="text-xs text-[var(--muted-foreground)]">English · Maths · Science — exams Tue 12 &amp; Wed 13 Jan</p>
+    <div class="flex items-center gap-3 min-w-0">
+      <button id="avatarBtn" class="shrink-0 rounded-2xl overflow-hidden border-2 border-[var(--border)] hover:border-[var(--primary)] transition" title="Avatar studio"></button>
+      <div class="min-w-0">
+        <h1 class="text-lg font-semibold leading-tight">Year 9 Revision Quiz</h1>
+        <p id="avatarHint" class="text-xs text-[var(--muted-foreground)]">English · Maths · Science — exams Tue 12 &amp; Wed 13 Jan</p>
+      </div>
     </div>
     <button id="resetBtn" class="text-xs text-[var(--muted-foreground)] underline">Reset progress</button>
   </div>
+  <div id="toast" class="hidden text-sm rounded-xl border border-[var(--primary)] bg-[var(--card)] p-3"></div>
 
   <!-- Subject tabs -->
   <div id="tabs" class="flex gap-1 overflow-x-auto whitespace-nowrap border-b border-[var(--border)] pb-1"></div>
@@ -60,6 +64,26 @@
 
   <!-- Summary panel -->
   <div id="summary" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4"></div>
+
+  <!-- Avatar studio -->
+  <div id="studio" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+    <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+      <button id="studioBack" class="underline">← Back</button>
+      <span class="font-medium text-[var(--foreground)]">Avatar Studio</span>
+      <button id="randomBtn" class="underline">🎲 Surprise me</button>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
+      <div class="shrink-0 text-center space-y-2">
+        <div id="studioPreview" class="rounded-3xl overflow-hidden border border-[var(--border)]"></div>
+        <input id="nameInput" maxlength="14" class="w-full text-center text-sm bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1" placeholder="Your name">
+        <div id="unlockInfo" class="text-xs text-[var(--muted-foreground)] max-w-[180px]"></div>
+      </div>
+      <div class="flex-1 min-w-0 w-full space-y-2">
+        <div id="catTabs" class="flex gap-1 overflow-x-auto whitespace-nowrap pb-1 border-b border-[var(--border)]"></div>
+        <div id="optGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -70,90 +94,90 @@
 // ============================================================================
 const QUESTION_BANK = {
 "English": [
- {name:"Level 1 – Foundation: Gothic conventions & reading skills", questions:[
-  {t:"Gothic settings",q:"Which setting is most typical of Gothic literature?",o:["A sunny beach resort","An isolated, crumbling castle","A busy modern office","A bright school playground"],a:1,e:"Gothic texts favour isolated, decaying places (castles, ruins, moors, graveyards) that create fear and claustrophobia."},
-  {t:"Language techniques",q:"\"Rain lashed the windows and the sky wept as the coffin was lowered.\" Which technique uses the weather to mirror the mood?",o:["Simile","Pathetic fallacy","Hyperbole","Onomatopoeia"],a:1,e:"Pathetic fallacy gives nature or weather human emotions to reflect the mood of a scene."},
-  {t:"Paper 1 structure",q:"In AQA English Language Paper 1 Section A, Question 1 asks you to…",o:["Write a short story","List four things from a given part of the text","Evaluate a statement about the text","Analyse the structure of the whole text"],a:1,e:"Q1 is a 4‑mark retrieval question: find four pieces of information from the specified lines."},
-  {t:"Vocabulary",q:"Which word is the closest synonym for \"eerie\"?",o:["Cheerful","Uncanny","Ordinary","Radiant"],a:1,e:"Uncanny means strange and unsettling – a key Gothic feeling."},
-  {t:"Language techniques",q:"\"The castle's blank eyes watched us approach.\" Giving the castle the ability to watch is an example of…",o:["Personification","Simile","Alliteration","Onomatopoeia"],a:0,e:"Personification gives human qualities (watching) to a non‑human object (the castle)."},
-  {t:"Gothic characters",q:"Which Gothic character type is a vulnerable figure trapped by forces beyond their control?",o:["The tyrannical villain","The damsel in distress / vulnerable victim","The comic servant","The wise mentor"],a:1,e:"The isolated, threatened victim (often a young woman in classic Gothic) is a stock Gothic character."},
-  {t:"Structure",q:"Which of these is a STRUCTURAL feature a writer might use?",o:["Adjective","Flashback","Metaphor","Alliteration"],a:1,e:"Structure is about how the text is organised: flashbacks, shifts in focus, cyclical endings, short paragraphs, etc."},
-  {t:"Evaluation",q:"In an evaluation question (Q4), what is MOST important?",o:["Retelling the whole story","Giving a personal judgement supported by evidence from the text","Listing as many techniques as possible","Writing about the author's life"],a:1,e:"Evaluation = your opinion on how successfully the writer achieves an effect, backed by quotations and analysis."},
-  {t:"Gothic history",q:"Which novel is usually described as the first Gothic novel (1764)?",o:["Frankenstein","Dracula","The Castle of Otranto","Jane Eyre"],a:2,e:"Horace Walpole's The Castle of Otranto (1764) started the Gothic tradition."},
-  {t:"Gothic history",q:"Who wrote Frankenstein (1818)?",o:["Bram Stoker","Mary Shelley","Edgar Allan Poe","Charles Dickens"],a:1,e:"Mary Shelley wrote Frankenstein; Bram Stoker wrote Dracula (1897)."},
-  {t:"Terminology",q:"\"Foreshadowing\" means…",o:["Describing the shadows in a setting","Hinting at events that will happen later","Repeating a word for emphasis","Ending a story where it began"],a:1,e:"Foreshadowing plants clues about what is to come, building suspense."},
-  {t:"Descriptive writing",q:"Which opening creates the strongest Gothic atmosphere?",o:["It was a dark and stormy night and I was scared.","Fog coiled around the iron gates, swallowing the lamplight whole.","The house was big and old.","I went to the house with my friend."],a:1,e:"Precise verbs (coiled, swallowing) and sensory imagery show rather than tell the atmosphere."},
-  {t:"Structure",q:"Which structural choice most often builds tension in a Gothic story?",o:["Long, flowing descriptive sentences","Short, abrupt sentences","Lots of friendly dialogue","A list of facts"],a:1,e:"Short sentences quicken the pace and mirror a racing heartbeat; vary sentence length for effect."},
-  {t:"Terminology",q:"A \"semantic field\" is…",o:["A grammatical error","A group of words linked by a common theme (e.g. death: grave, shroud, decay)","A type of rhyme scheme","A paragraph of dialogue"],a:1,e:"Spotting a semantic field (e.g. of darkness or decay) is a strong point in a Q2 language analysis."},
-  {t:"Narrative",q:"A story told using \"I\" and \"me\" is written in…",o:["Second person","Third person omniscient","First person","Third person limited"],a:2,e:"First person narration lets the reader share the narrator's fear directly – common in Gothic tales."},
+ {name:"Level 1 – Foundation: Retrieval & the story", questions:[
+  {t:"Context",q:"Who wrote 'Lamb to the Slaughter'?",o:["Roald Dahl","Charles Dickens","Agatha Christie","Mary Shelley"],a:0,e:"Roald Dahl published it in 1953; it later featured in his 'Tales of the Unexpected'."},
+  {t:"Retrieval",q:"At the start of the story, what is Mary Maloney doing?",o:["Cooking supper","Sewing while waiting for her husband to come home from work","Talking to the police","Shopping at the grocer's"],a:1,e:"The opening is calm and domestic: Mary sews and watches the clock, waiting for Patrick."},
+  {t:"Retrieval",q:"How far into her pregnancy is Mary?",o:["Three months","Six months","Eight months","She is not pregnant"],a:1,e:"'for this was her sixth month with child' – her condition matters later when she thinks about the baby."},
+  {t:"Retrieval",q:"What is Patrick Maloney's job?",o:["A grocer","A doctor","A police detective","A soldier"],a:2,e:"Patrick is a detective – which is why his colleagues investigate his death and why Mary knows how police think."},
+  {t:"Retrieval",q:"What weapon does Mary use?",o:["A steel club","A frozen leg of lamb","A kitchen knife","A whisky bottle"],a:1,e:"She takes the frozen leg of lamb from the deep freeze in the cellar."},
+  {t:"Retrieval",q:"Where does Mary strike Patrick?",o:["On the arm","In the stomach","On the back of the head","On the knee"],a:2,e:"'brought it down as hard as she could on the back of his head.'"},
+  {t:"Retrieval",q:"What does Mary do with the lamb straight after the killing?",o:["Hides it in the garden","Puts it back in the freezer","Puts it in the oven to cook","Throws it away"],a:2,e:"She 'turned the oven on high, and shoved it inside' – destroying the evidence by cooking it."},
+  {t:"Retrieval",q:"Who is Sam?",o:["A police officer","The grocer","Patrick's brother","The doctor"],a:1,e:"Mary visits Sam's shop to build her alibi, chatting brightly about supper."},
+  {t:"Retrieval",q:"Which items does Mary buy from the grocer?",o:["Bread and milk","Potatoes, a can of peas and a cheesecake","Lamb and mint sauce","Whisky and soda"],a:1,e:"The ordinary shopping list is part of her performance as a normal wife making supper."},
+  {t:"Retrieval",q:"What is the name of the sergeant who knows Mary?",o:["Jack Noonan","Sam O'Malley","Patrick Maloney","Jack Malone"],a:0,e:"Sergeant Jack Noonan and O'Malley are Patrick's colleagues."},
+  {t:"Retrieval",q:"What do the police believe the murder weapon was?",o:["A frozen joint of meat","A heavy blunt instrument, probably a large piece of metal","A gun","A rope"],a:1,e:"'almost certainly a large piece of metal' – they never consider food."},
+  {t:"Retrieval",q:"How does the story end?",o:["Mary confesses","Mary is arrested","The police eat the lamb while Mary giggles in the other room","Patrick wakes up"],a:2,e:"'And in the other room, Mary Maloney began to giggle.'"},
+  {t:"Retrieval",q:"What has Mary prepared on the sideboard for Patrick's return?",o:["A hot meal","Two glasses, whisky, soda water and fresh ice","His slippers and newspaper","A birthday cake"],a:1,e:"The ready drinks show her devotion and routine."},
+  {t:"Retrieval (Q1 style)",q:"Which detail is NOT in the description of the room at the opening?",o:["The curtains were drawn","The two table lamps were alight","The room was warm and clean","A television was blaring in the corner"],a:3,e:"Q1 asks you to list details from the text – check each one is actually there."},
+  {t:"Retrieval",q:"When Mary starts to prepare supper, what does Patrick tell her?",o:["To sit with him","'Don't make supper for me. I'm going out.'","To call the police","To buy more whisky"],a:1,e:"His impatient dismissal is the last thing he says before she strikes."},
  ]},
- {name:"Level 2 – Developing: Analysis, vocabulary & writing craft", questions:[
-  {t:"Gothic history",q:"Who wrote Dracula (1897)?",o:["Mary Shelley","Bram Stoker","Robert Louis Stevenson","Edgar Allan Poe"],a:1,e:"Bram Stoker wrote Dracula; Stevenson wrote Dr Jekyll and Mr Hyde."},
-  {t:"Language techniques",q:"\"A deafening silence filled the chapel.\" Which technique is this?",o:["Oxymoron","Simile","Alliteration","Hyperbole"],a:0,e:"An oxymoron places two contradictory words together (deafening + silence) to unsettle the reader."},
-  {t:"Gothic conventions",q:"A ghostly or supernatural double of a character is called a…",o:["Protagonist","Doppelgänger","Narrator","Antagonist"],a:1,e:"The doppelgänger (German for 'double‑goer') is a classic Gothic device, e.g. Jekyll and Hyde."},
-  {t:"Language techniques",q:"\"Her heart hammered like a trapped bird.\" This is a…",o:["Metaphor","Simile","Personification","Pun"],a:1,e:"A simile compares using 'like' or 'as'."},
-  {t:"Terminology",q:"The feeling or emotion a text creates in the reader is its…",o:["Plot","Mood / atmosphere","Syntax","Genre"],a:1,e:"Atmosphere (mood) is what Gothic writers manipulate – dread, suspense, unease."},
-  {t:"Comprehension",q:"Which task is a comprehension / retrieval skill?",o:["Explaining why a metaphor is effective","Finding a quotation that shows what time of day it is","Judging whether the ending is satisfying","Writing a story opening"],a:1,e:"Retrieval = locating explicit information; analysis and evaluation go further."},
-  {t:"Gothic conventions",q:"Which is NOT a typical Gothic convention?",o:["Supernatural events","Omens, dreams and prophecies","Bright, cheerful, welcoming settings","Extreme emotions such as terror"],a:2,e:"Gothic relies on darkness, isolation and decay – not cheerful settings."},
-  {t:"Vocabulary",q:"\"Decrepit\" means…",o:["Brand new and shining","Old and in poor condition","Extremely loud","Hidden from view"],a:1,e:"A decrepit mansion is worn out and falling apart – perfect Gothic vocabulary."},
-  {t:"Narrative writing",q:"In a story plan, the moment of greatest tension is the…",o:["Exposition","Climax","Resolution","Prologue"],a:1,e:"Exposition → rising action → climax → falling action → resolution."},
-  {t:"Language techniques",q:"Which technique repeats the same consonant sound at the start of nearby words?",o:["Assonance","Alliteration","Sibilance only","Rhyme"],a:1,e:"Alliteration, e.g. 'the dark, dripping dungeon'. Sibilance is repeated 's' sounds specifically."},
-  {t:"Analysis",q:"In the language question (Q2) you should mainly…",o:["Summarise the plot of the extract","Analyse the effect of specific words and phrases on the reader","Give your opinion on whether you liked it","Compare it with another text"],a:1,e:"Zoom in on word choices, say what they connote and how they make the reader feel."},
-  {t:"Structure",q:"A \"cyclical structure\" means a story…",o:["Is told backwards","Ends where it began, echoing the opening","Has no ending","Is split into chapters"],a:1,e:"Returning to the opening image can suggest the character is trapped – very Gothic."},
-  {t:"Vocabulary",q:"The best synonym for \"ominous\" is…",o:["Foreboding","Delightful","Transparent","Generous"],a:0,e:"Ominous / foreboding = suggesting something bad is about to happen."},
-  {t:"Gothic history",q:"Gothic fiction was at its most popular during…",o:["Ancient Rome","The late 18th and 19th centuries","The 1950s","The 21st century only"],a:1,e:"Gothic rose in the late 1700s (Walpole, Radcliffe) and flourished through the Victorian era (Shelley, Stoker, Poe)."},
-  {t:"Writing accuracy",q:"Which sentence punctuates speech correctly?",o:["\"Leave this place\" she whispered.","\"Leave this place,\" she whispered.","\"Leave this place.\" She whispered.","Leave this place, \"she whispered\"."],a:1,e:"Punctuation goes inside the closing speech mark, and a comma links speech to its reporting clause."},
+ {name:"Level 2 – Developing: Language analysis (Q2 skills)", questions:[
+  {t:"Language",q:"'almost as a sunbather feels the sun – that warm male glow that came out of him'. Which technique is this and what does it suggest?",o:["A metaphor suggesting Patrick is dangerous","A simile suggesting Mary basks in Patrick's presence like comforting warmth","Personification of the sun","Alliteration for rhythm"],a:1,e:"The simile makes Patrick a source of warmth and life; Mary is passive, soaking him up."},
+  {t:"Language",q:"'She might just as well have hit him with a steel club.' What does 'steel club' emphasise?",o:["That the lamb was made of metal","The brutal, industrial force of the blow, contrasting with the domestic object","That she used two weapons","That the lamb was cold"],a:1,e:"A homely joint of meat becomes as lethal as a weapon – a shocking juxtaposition."},
+  {t:"Language",q:"'the two table lamps alight – hers and the one by the empty chair opposite'. What does 'empty chair' suggest?",o:["Patrick has already died","Anticipation of Patrick's arrival, and a hint of absence to come","Mary has no furniture","The room is cold"],a:1,e:"The chair waits for him; in hindsight the emptiness foreshadows his loss."},
+  {t:"Language",q:"'placid', 'tranquil', 'slow smiling air'. These words form a semantic field of…",o:["Anger","Calm and contentment","Fear","Speed"],a:1,e:"Dahl builds Mary's serenity so the violence later is more shocking."},
+  {t:"Language",q:"'He lifted his glass and drained it in one swallow although there was still half of it left.' What does this suggest about Patrick?",o:["He is thirsty after work","He is tense and steeling himself for something difficult","He is celebrating","He dislikes whisky"],a:1,e:"Unusual heavy drinking signals that something is wrong before he speaks."},
+  {t:"Language",q:"Mary notices his new drink is 'dark amber'. Why does Dahl include this detail?",o:["To describe the colour of the room","To show Patrick has poured himself a very strong drink","To show Mary likes amber","To describe the lamplight"],a:1,e:"Through Mary's eyes we see the clues she is trying not to understand."},
+  {t:"Language",q:"After the blow, Mary 'came out slowly, feeling cold and surprised'. What does 'cold' convey?",o:["The room temperature dropped","Her numb shock and detachment","That she is holding the frozen lamb","That she is angry"],a:1,e:"Physical coldness mirrors emotional shock – she feels oddly distant from what she has done."},
+  {t:"Language",q:"'It was extraordinary, now, how clear her mind became all of a sudden.' This marks…",o:["Mary's confusion","Mary's transformation into a calm, calculating planner","Mary's regret","Mary falling asleep"],a:1,e:"From here she acts methodically – oven, mirror, grocer, alibi."},
+  {t:"Language",q:"'She tried a smile. It came out rather peculiar. She tried again.' What is the effect of this rehearsal?",o:["She is checking her make‑up","It shows her deliberately constructing a performance of normality","She is happy","She has forgotten who Sam is"],a:1,e:"Mary practises her alibi like an actor – unsettling because it is so controlled."},
+  {t:"Language",q:"'Quick! Come quick! Patrick's dead!' What do the exclamatives and short sentences create?",o:["A calm tone","A convincing performance of panic and grief","Humour","A slow pace"],a:1,e:"Breathless fragments mimic genuine shock – yet the reader knows it is partly staged."},
+  {t:"Language",q:"'It'd be a favour to me.' How does Mary use language here?",o:["She threatens the police","She uses polite persuasion and appeals to sympathy to make them eat the evidence","She confesses","She asks for money"],a:1,e:"Framing the request as a kindness to a grieving widow makes it impossible to refuse."},
+  {t:"Language",q:"'Probably right under our very noses.' Why is this line ironic?",o:["The police have colds","It is literally true – the weapon is the lamb they are eating","The weapon is upstairs","The police can smell the lamb"],a:1,e:"The idiom becomes literal: dramatic irony at its sharpest."},
+  {t:"Language",q:"Why 'giggle' rather than 'laugh' in the final line?",o:["Giggle is shorter","Its childish, nervous quality is unsettling and ambiguous – hysteria or triumph?","Mary is a child","It rhymes"],a:1,e:"Word choice at the end leaves the reader uncertain how to feel about Mary."},
+  {t:"Language",q:"'Mary Maloney simply walked up behind him…' What does the adverb 'simply' add?",o:["It shows the action was complicated","It makes the killing seem effortless and matter‑of‑fact, which is more shocking","It shows she was angry","It slows the pace"],a:1,e:"Understatement is Dahl's weapon: the calm tone clashes with the violence."},
+  {t:"Language",q:"'For God's sake… Don't make supper for me.' What tone does Patrick use?",o:["Loving","Irritable and dismissive","Frightened","Apologetic"],a:1,e:"His contempt makes the reader less sympathetic towards him."},
  ]},
- {name:"Level 3 – Secure: Applying analysis & terminology", questions:[
-  {t:"Language analysis",q:"\"The corridor stretched before her, endless and hungry.\" What does the adjective \"hungry\" suggest?",o:["The narrator has not eaten","The house is a predator that wants to consume her","The corridor is simply very long","It is time for dinner"],a:1,e:"Personifying the corridor as hungry turns the setting into a living threat – a classic Gothic move."},
-  {t:"Punctuation",q:"Which sentence uses a semicolon correctly?",o:["The door creaked open; nobody was there.","The door; creaked open nobody was there.","The door creaked open nobody; was there.","The door creaked; open nobody was there."],a:0,e:"A semicolon joins two closely related complete sentences."},
-  {t:"Structure",q:"A writer moves from describing the whole house from outside to the narrator's own heartbeat. This is best described as…",o:["A flashback","Zooming in from a wide focus to a narrow focus","A cyclical structure","Foreshadowing"],a:1,e:"Narrowing the focus increases intensity and traps the reader inside the character's experience."},
-  {t:"Gothic conventions",q:"A \"liminal\" space in Gothic writing is…",o:["A brightly lit ballroom","A threshold or in‑between place, such as a doorway or dusk","A hidden treasure room","A place of safety"],a:1,e:"Thresholds (doors, corridors, twilight) create unease because they are neither one thing nor the other."},
-  {t:"Evidence",q:"Which quotation BEST supports the idea that the narrator feels trapped?",o:["\"The walls pressed closer with every breath.\"","\"The garden was full of roses.\"","\"He poured himself a cup of tea.\"","\"The sun rose over the hills.\""],a:0,e:"Choose the quotation whose language directly creates the feeling – here, walls closing in."},
-  {t:"Terminology",q:"In Gothic and Romantic writing, \"the sublime\" refers to…",o:["Anything beautiful","Awe mixed with terror at something vast and overwhelming, such as a storm or mountain","A happy ending","Polite conversation"],a:1,e:"The sublime overwhelms reason – nature is thrilling and frightening at once."},
-  {t:"Suspense",q:"Which device most directly builds suspense by delaying a reveal?",o:["Alliteration","Withholding information from the reader","A rhetorical question","A simile"],a:1,e:"Keeping the reader in the dark (what is behind the door?) is the engine of suspense."},
-  {t:"Language techniques",q:"\"The serpent's slow hiss slid through the silence.\" The repeated 's' sound is called…",o:["Assonance","Sibilance","Onomatopoeia","Plosive"],a:1,e:"Sibilance mimics whispering or hissing – ideal for menace."},
-  {t:"Descriptive writing",q:"Which plan gives a description the strongest structure?",o:["Describe everything you can see in any order","Wide view of the setting → zoom to one detail → shift in time or light → return to the opening image","List five adjectives per sentence","Start with dialogue and keep talking"],a:1,e:"Deliberate shifts in focus and time give the reader a journey through the scene."},
-  {t:"Structure",q:"Why might a writer use a one‑line paragraph?",o:["They ran out of ideas","For dramatic emphasis – isolating a key moment","To save paper","Because paragraphs must be short"],a:1,e:"A single isolated line forces the reader to pause on it."},
-  {t:"Narrative form",q:"A \"frame narrative\" is…",o:["A story told through pictures","A story inside another story, e.g. Frankenstein told through Walton's letters","A story with no narrator","A story in the present tense"],a:1,e:"Frames add layers of distance and unreliability."},
-  {t:"Vocabulary",q:"\"Grotesque\" means…",o:["Enormous","Distorted or ugly in a disturbing way","Very old","Extremely quiet"],a:1,e:"Gothic bodies and buildings are often grotesque – twisted and unnatural."},
-  {t:"Evaluation",q:"Which is the STRONGEST evaluative sentence?",o:["The writer uses lots of description.","The writer skilfully builds dread through the slow accumulation of sensory detail, so the reader shares the narrator's rising panic.","I liked this bit because it was scary.","There is a metaphor in line 4."],a:1,e:"It names the method, judges its success and explains the effect on the reader."},
-  {t:"Writing accuracy",q:"Which sentence keeps a consistent tense?",o:["She crept forward and the floorboard groans beneath her.","She creeps forward and the floorboard groaned beneath her.","She crept forward and the floorboard groaned beneath her.","She will creep forward and the floorboard groaned beneath her."],a:2,e:"Both verbs are in the past tense. Tense slips lose marks for accuracy."},
-  {t:"Gothic conventions",q:"\"Transgression\" in Gothic texts means…",o:["Travelling abroad","Crossing a moral or natural boundary, e.g. Victor Frankenstein creating life","Forgiving an enemy","Writing in verse"],a:1,e:"Gothic punishes characters who overstep limits set by nature, religion or society."},
+ {name:"Level 3 – Secure: Structure & perspective (Q3 skills)", questions:[
+  {t:"Structure",q:"Why does Dahl open with a calm, orderly domestic scene?",o:["To bore the reader","To lull the reader into security so the violence is more shocking by contrast","Because nothing happens in the story","To describe furniture"],a:1,e:"Structure point: the opening establishes a norm that the story will shatter."},
+  {t:"Structure",q:"The moment of greatest shock (the climax) is…",o:["Mary visiting the grocer","Mary striking Patrick with the lamb","The police arriving","Patrick pouring a drink"],a:1,e:"Everything before builds to it; everything after deals with its consequences."},
+  {t:"Structure",q:"Dahl never tells us exactly what Patrick says – only 'And he told her.' What is the effect?",o:["The writer forgot","Withholding the words keeps the focus on Mary's reaction and lets the reader imagine the worst","It shows Patrick is quiet","It makes the story longer"],a:1,e:"Withholding information is a structural choice that shapes where the reader's attention goes."},
+  {t:"Perspective",q:"The story is narrated in…",o:["First person from Mary","Third person, staying closely with Mary's thoughts and feelings","Second person","First person from Patrick"],a:1,e:"Limited third‑person perspective makes the reader share Mary's view – and her secret."},
+  {t:"Structure",q:"What is the structural purpose of the scene at the grocer's shop?",o:["To introduce a new main character","To build tension as Mary constructs her alibi while the reader knows the truth","To describe food","To slow the story to a halt"],a:1,e:"The shift in setting is a pause filled with dramatic irony."},
+  {t:"Structure",q:"At the end, the narrative moves to 'the other room' and we hear the police talking. Why?",o:["Mary has left the house","So the reader overhears the police with Mary, sharing the dramatic irony","The police are the main characters","To describe the kitchen"],a:1,e:"The final shift in focus delivers the punchline through dialogue."},
+  {t:"Structure",q:"The killing is described in one long sentence, then: 'All right, she told herself. So I've killed him.' What does the change in sentence length do?",o:["Nothing","It shifts from a rush of action to a stunned, flat realisation","It speeds the story up","It adds humour only"],a:1,e:"Pace and sentence length are structural tools – comment on the shift."},
+  {t:"Structure",q:"Which detail is an example of foreshadowing?",o:["Mary buying peas","Patrick draining his glass and pouring a stronger one","The police eating supper","Mary giggling"],a:1,e:"His unusual behaviour hints that bad news is coming."},
+  {t:"Structure",q:"How does the title shape the reader's expectations?",o:["It tells us the story is about farming","It suggests an innocent victim going unknowingly to their death – then the twist makes us ask who the 'lamb' really is","It gives away the ending","It is irrelevant"],a:1,e:"Title work is a strong structural point: expectation set up, then subverted."},
+  {t:"Structure",q:"The story begins with Mary sitting calmly and ends with her sitting calmly in the other room. This is best described as…",o:["A flashback","A circular structure with a sinister difference – the same calm now hides a murder","A cliffhanger","A dream sequence"],a:1,e:"The echo invites the reader to measure how much has changed beneath the surface."},
+  {t:"Structure",q:"In the second half, Mary says little while the police talk a lot. What does this achieve?",o:["It makes the police heroes","It lets their confident, mistaken dialogue carry the irony while Mary watches","It shows Mary is bored","It is a mistake by Dahl"],a:1,e:"Dialogue does the structural work of revealing how wrong the investigators are."},
+  {t:"Structure",q:"'It didn't take long, four or five minutes at most.' What is the effect of this compression of time?",o:["It shows the clock is broken","It stresses how quickly and coldly Mary's whole life is dismantled","It shows Patrick talks slowly","It makes the story feel longer"],a:1,e:"Timing details signal how the writer wants us to judge a moment."},
+  {t:"Structure",q:"Mary rehearses 'Hullo Sam' and later calls 'Patrick! Darling, how are you?' to a dead man. What does this repetition of greetings show?",o:["She is forgetful","The blurring of performance and reality – she is acting her own life","She loves saying hello","She is talking to the police"],a:1,e:"Patterns across the text are structural evidence."},
+  {t:"Structure",q:"The story ends on a single short sentence. Why?",o:["Dahl ran out of paper","A final punchline – abrupt, sharp and lingering","To describe the room","To start a new chapter"],a:1,e:"Short‑story endings often land like a punchline; say what it leaves the reader with."},
+  {t:"Structure",q:"Put these events in the correct order: (a) Mary buys groceries, (b) Mary hits Patrick, (c) the police eat the lamb, (d) Patrick drinks heavily.",o:["a, b, c, d","d, b, a, c","b, d, a, c","d, a, b, c"],a:1,e:"Knowing the sequence helps you write about beginnings, shifts and endings."},
  ]},
- {name:"Level 4 – Stretch: Precise analysis & crafted writing", questions:[
-  {t:"Language analysis",q:"\"The moon, a pale and sickly eye, peered through the clouds.\" Which analysis is most precise?",o:["The moon is compared to an eye.","The metaphor 'sickly eye' presents the moon as diseased yet watchful, suggesting the narrator is observed by a corrupted natural world.","The writer likes the moon.","The clouds are moving."],a:1,e:"Precise analysis unpacks connotations (sickly = disease, eye = surveillance) and links them to effect."},
-  {t:"Language techniques",q:"\"No light. No sound. No escape.\" The repeated opening word is an example of…",o:["Anaphora","Onomatopoeia","Simile","Oxymoron"],a:0,e:"Anaphora repeats a word at the start of successive phrases, building relentless pressure."},
-  {t:"Structure",q:"An extract opens and closes with the image of a locked door. The likely effect is…",o:["To show the writer forgot the ending","A cyclical structure suggesting the character is trapped and nothing has changed","To describe the door accurately","To make the story shorter"],a:1,e:"Returning to the same image implies entrapment or inevitability."},
-  {t:"Evaluation",q:"Which phrase is an EVALUATIVE verb phrase suitable for Q4?",o:["says","writes about","effectively conveys","mentions"],a:2,e:"Evaluation requires judgement: effectively conveys, powerfully evokes, subtly hints."},
-  {t:"Language techniques",q:"\"The child's laughter rang out across the graveyard.\" The clash of ideas is called…",o:["Juxtaposition","Alliteration","Hyperbole","Simile"],a:0,e:"Placing innocence beside death unsettles the reader."},
-  {t:"Grammar",q:"In \"The house shuddered\", the word \"shuddered\" is a…",o:["Noun","Adjective","Verb","Adverb"],a:2,e:"Naming the word class precisely (a dynamic verb) strengthens analysis."},
-  {t:"Gothic conventions",q:"\"The uncanny\" describes…",o:["Something completely new","The familiar made strange, e.g. a doll that seems to blink","A happy memory","A loud noise"],a:1,e:"Uncanny fear comes from things that are almost, but not quite, normal."},
-  {t:"Sentence craft",q:"Which sentence varies its opening for effect?",o:["She reached for the handle.","She was trembling as she reached for the handle.","Trembling, she reached for the handle.","She reached, trembling, for the handle and she opened it."],a:2,e:"Opening with a participle foregrounds the emotion and varies rhythm."},
-  {t:"Language analysis",q:"\"The cellar was cold, dark and utterly silent.\" What does the triplet achieve?",o:["It lists three facts with no effect","Cumulative emphasis; the intensifier 'utterly' makes the silence absolute and oppressive","It makes the sentence shorter","It shows the cellar is pleasant"],a:1,e:"Comment on the pattern AND the specific word choices within it."},
-  {t:"Gothic history",q:"Who wrote The Strange Case of Dr Jekyll and Mr Hyde (1886)?",o:["Bram Stoker","Robert Louis Stevenson","Mary Shelley","Oscar Wilde"],a:1,e:"Stevenson's novella is the classic tale of the divided self."},
-  {t:"Terminology",q:"Dramatic irony occurs when…",o:["A character tells a joke","The reader knows something a character does not","The ending is sad","Two characters argue"],a:1,e:"Knowing the danger before the character does creates agonising tension."},
-  {t:"Terminology",q:"A motif is…",o:["A single metaphor","A recurring image or idea (e.g. mirrors) that gains meaning through repetition","The main character","The final paragraph"],a:1,e:"Tracking a motif across a text is a sophisticated structural point."},
-  {t:"Language techniques",q:"Which sentence is pathetic fallacy rather than plain weather description?",o:["It rained for three hours.","The temperature dropped to four degrees.","The sullen sky brooded over the moor.","Clouds covered the sun at noon."],a:2,e:"'Sullen' and 'brooded' give the sky a mood – that is what makes it pathetic fallacy."},
-  {t:"Punctuation",q:"Which use of an ellipsis is most effective for tension?",o:["She bought eggs… milk… and bread.","Something was breathing… behind her.","The end…","He said… that he was fine."],a:1,e:"The pause delays the frightening information, making the reader wait."},
-  {t:"Vocabulary",q:"Which rewrite of \"The man was scary\" is most ambitious?",o:["The man was very scary.","The man was really, really scary.","The stranger's smile never reached his eyes, which held the flat glint of a knife.","The scary man was there."],a:2,e:"Show, don't tell: precise detail and a sinister metaphor do the work of the adjective."},
+ {name:"Level 4 – Stretch: Evaluation & character (Q4 skills)", questions:[
+  {t:"Evaluation",q:"'Dahl makes the reader sympathise with Mary even though she is a murderer.' Which evidence BEST supports this?",o:["She buys cheesecake","Her devotion in the opening, Patrick's cold dismissal, and her worry about her unborn child","She owns a freezer","She knows the police"],a:1,e:"Strong evaluation selects the most telling evidence and explains how it shapes the reader's feelings."},
+  {t:"Evaluation",q:"Which statement about the police is the most perceptive?",o:["They are clever and nearly catch her","Dahl presents them as complacent and unable to imagine a woman as a killer, which he uses to satirise authority","They are the heroes of the story","They dislike Mary"],a:1,e:"'Get the weapon, and you've got the man' – their assumptions blind them."},
+  {t:"Evaluation",q:"'Get the weapon, and you've got the man.' Why is this line so ironic?",o:["They have already found the weapon","The killer is a woman and the weapon is about to be eaten by them","Patrick is still alive","The weapon is metal"],a:1,e:"Two layers of irony in one confident phrase."},
+  {t:"Evaluation",q:"Is Mary's final giggle triumph or hysteria? The most convincing evaluative answer is…",o:["Definitely triumph","Definitely hysteria","Dahl keeps it deliberately ambiguous, so the reader must decide – which is more disturbing","It is not important"],a:2,e:"Recognising deliberate ambiguity (and its effect) is a top‑band skill."},
+  {t:"Evaluation",q:"A student writes: 'Mary is simply a cold‑blooded killer.' Which evidence most challenges this view?",o:["She cooks the lamb","She feels 'cold and surprised', cries real tears and thinks of her child","She lies to Sam","She offers the police whisky"],a:1,e:"Balance the methodical alibi against signs of shock and genuine grief."},
+  {t:"Character",q:"Which description of Patrick is best supported by the text?",o:["Warm and generous","Self‑interested – more worried about 'fuss' harming his job than about his pregnant wife","Frightened of Mary","Drunk and violent"],a:1,e:"'It wouldn't be very good for my job' reveals his priorities."},
+  {t:"Tone",q:"The clearest example of dark (black) humour is…",o:["Mary sewing","The detectives eating the murder weapon while discussing where it might be","Patrick pouring a drink","Mary buying potatoes"],a:1,e:"Comedy and horror collide – the signature Dahl effect."},
+  {t:"Theme",q:"The story most clearly explores…",o:["War","1950s gender roles – the 'perfect housewife' subverted into a killer who outwits men","Farming","Friendship"],a:1,e:"Mary weaponises the very domestic role that made her invisible."},
+  {t:"Tone",q:"Dahl's narrative tone in the final section is best described as…",o:["Hysterical","Detached, wry and quietly comic","Furious","Sentimental"],a:1,e:"The calm telling makes the reader complicit in the joke."},
+  {t:"Evaluation",q:"'The twist is effective because it is set up earlier.' Which earlier detail best supports this?",o:["The curtains being drawn","Mary's knowledge, as a detective's wife, of penalties and police methods","The colour of the whisky","Sam's shop"],a:1,e:"Good twists are prepared; evaluating means spotting the preparation."},
+  {t:"Evaluation",q:"Which structural judgement is most perceptive?",o:["The story is too short","The calm, orderly narration mirrors Mary's own calm, making the violence more disturbing than graphic description would","There should be more dialogue","The ending is confusing"],a:1,e:"Link the way the story is told to its effect on the reader."},
+  {t:"Section B",q:"You are planning a story with a twist, in the style of Dahl. Which plan is strongest?",o:["Reveal the twist in the first line","Plant subtle clues, misdirect the reader, and end on a short, controlled final line","Add as many characters as possible","Explain the twist in detail at the end"],a:1,e:"Learn from Dahl: set‑up, misdirection, restraint."},
+  {t:"Evaluation",q:"Which reader response is best supported by the text?",o:["The reader wants the police to win","The reader feels uneasy complicity because the narrative never leaves Mary's side","The reader finds Patrick heroic","The reader is bored"],a:1,e:"Perspective controls sympathy – a key evaluative point."},
+  {t:"Evaluation",q:"The grocer scene is effective mainly because…",o:["It describes vegetables","It shows Mary's acting skill while the reader's knowledge of the body at home creates suspense","Sam is funny","It is short"],a:1,e:"Dramatic irony: every cheerful line from Mary is loaded."},
+  {t:"Evaluation",q:"Why does Dahl avoid describing the killing graphically?",o:["He was not allowed to","Understatement keeps the comic tone and makes the act more shocking than gore would","He forgot","It was too difficult"],a:1,e:"Less is more: 'She might just as well have hit him with a steel club' does all the work."},
  ]},
- {name:"Level 5 – Challenge: GCSE‑standard reading & writing", questions:[
-  {t:"Narrative voice",q:"What is the main effect of an unreliable narrator in a Gothic text?",o:["The story becomes easier to follow","The reader doubts the account, creating ambiguity about whether the horror is real or psychological","The narrator is always lying","The story has no ending"],a:1,e:"Uncertainty about what is 'really' happening is itself a source of fear."},
-  {t:"Terminology",q:"A story that begins \"in medias res\" starts…",o:["With a description of the weather","In the middle of the action","With the narrator's birth","With a moral"],a:1,e:"Dropping the reader into the action creates immediate tension and raises questions."},
-  {t:"Structure",q:"A writer shifts from past tense to present tense at the climax. The most likely effect is…",o:["Confusion with no purpose","Immediacy – events seem to unfold in real time, heightening panic","To show the story is finished","To slow the pace down"],a:1,e:"Tense shifts are a structural choice; always explain why the writer made it."},
-  {t:"Narrative form",q:"Dracula is an epistolary novel. This means it is told through…",o:["A single omniscient narrator","Letters, diaries and documents from several characters","Poems","Stage directions"],a:1,e:"Multiple documents create authenticity and let the reader piece the horror together."},
-  {t:"Language analysis",q:"\"The clock's tick was a tiny hammer on her skull.\" Which analysis is most precise?",o:["The clock is loud.","The metaphor transforms a trivial sound into physical violence, conveying how the narrator's heightened senses turn waiting into torture.","She has a headache.","The writer uses a metaphor."],a:1,e:"Top‑band analysis explores how the image works and what it reveals about the character's state of mind."},
-  {t:"Semantic field",q:"\"Shroud, tomb, pallid, mourning\" belong to the semantic field of…",o:["Weather","Death","Food","Travel"],a:1,e:"Identifying the field and its cumulative effect is more valuable than listing single words."},
-  {t:"Structure",q:"Which structural technique sustains tension across a whole extract?",o:["Using the word 'suddenly' once","Withholding the identity of the figure until the final line","Describing the room in paragraph one","Using a simile in the middle"],a:1,e:"Whole‑text tension comes from what is delayed and when it is finally revealed."},
-  {t:"Gothic characters",q:"A Byronic hero is best described as…",o:["Cheerful and uncomplicated","Brooding, charismatic and morally flawed, e.g. Heathcliff or Rochester","A comic sidekick","A wise old mentor"],a:1,e:"Named after Lord Byron – attractive yet dangerous."},
-  {t:"Grammar",q:"Which is a complex sentence?",o:["The candle guttered.","The candle guttered and she kept walking.","Although the candle guttered, she kept walking.","She kept walking."],a:2,e:"A complex sentence has a main clause and a subordinate clause (here introduced by 'Although')."},
-  {t:"Literary context",q:"Gothic and Romantic writing share…",o:["A focus on logic and science","An emphasis on intense emotion and the sublime over cold reason","Only happy endings","Urban settings"],a:1,e:"Both react against Enlightenment rationalism."},
-  {t:"Narrative voice",q:"Why might a horror writer choose a child narrator?",o:["Children use simpler words","Innocence contrasts with horror, and the child's limited understanding creates dramatic irony","Children are never frightened","It makes the story shorter"],a:1,e:"The gap between what the child sees and what the reader understands generates dread."},
-  {t:"Language techniques",q:"Describing one sense in terms of another (\"a loud colour\", \"a bitter silence\") is called…",o:["Synaesthesia","Sibilance","Simile","Semantic field"],a:0,e:"Synaesthetic imagery disorients the reader – fitting for Gothic unease."},
-  {t:"Evaluation",q:"\"The writer's short paragraphs quicken the pace and fragment the narrative, mirroring the narrator's disintegrating composure.\" This is strong because it…",o:["Uses long words","Links technique → effect → deeper meaning","Mentions paragraphs","Is a complete sentence"],a:1,e:"Method, effect on reader, and what it reveals – the full analytical chain."},
-  {t:"Narrative writing",q:"Which ending uses ambiguity most effectively?",o:["Then she woke up and it was all a dream.","She locked the door. Behind her, something laughed.","Everyone was fine and went home for tea.","The end."],a:1,e:"An open, unsettling final line lingers; the dream ending is a cliché to avoid."},
-  {t:"Literary context",q:"Ann Radcliffe distinguished 'terror' from 'horror'. Terror is…",o:["Graphic gore that repels the reader","The anticipation and uncertainty BEFORE something dreadful happens","A happy surprise","Physical violence shown directly"],a:1,e:"Radcliffe argued terror 'expands the soul' while horror 'freezes' it – suspense beats shock."},
+ {name:"Level 5 – Challenge: GCSE top‑band reading & writing", questions:[
+  {t:"Language analysis",q:"'that warm male glow that came out of him to her'. Which analysis is most precise?",o:["Patrick is warm","Patrick is presented as a sun‑like source of life with Mary as passive receiver – bitterly ironic given the coldness he shows minutes later","Mary likes sunbathing","The room is hot"],a:1,e:"Top‑band answers connect language to the wider structure and irony."},
+  {t:"Narrative voice",q:"'All right, she told herself. So I've killed him.' This blending of narrator and character thought is called…",o:["Direct speech","Free indirect discourse","Second person","Soliloquy"],a:1,e:"Free indirect style gives intimacy with Mary without quotation marks."},
+  {t:"Context",q:"The title alludes to a biblical phrase for…",o:["A feast","An innocent, unsuspecting victim led to its death","A shepherd","A sacrifice of thanks"],a:1,e:"It applies to Patrick (killed unawares), to Mary (the apparent innocent) and literally to the joint of meat."},
+  {t:"Context",q:"Published in 1953, the story engages with…",o:["The Second World War","Post‑war ideals of the devoted housewife, which Dahl subverts","Medieval chivalry","Space travel"],a:1,e:"Context should illuminate the text, not replace analysis."},
+  {t:"Genre",q:"The story is best described as…",o:["A romance","Black comedy with a twist ending – a 'tale of the unexpected'","A Gothic horror","An epic"],a:1,e:"Naming genre precisely lets you evaluate how conventions are used."},
+  {t:"Evaluation",q:"Which evidence most strongly suggests the killing was impulsive rather than planned?",o:["She cooked the lamb","'without any pause' – she strikes straight after his words, and all planning comes afterwards","She went shopping","She called the police"],a:1,e:"Sequence matters: spontaneous act, then cold calculation."},
+  {t:"Language analysis",q:"'Did they kill them both – mother and child? Or did they wait until the tenth month?' What do these rhetorical questions reveal?",o:["Mary is confused about biology","Her practical, maternal calculation – and Dahl's dark humour in the absurd 'tenth month'","She wants to be caught","She is asking the police"],a:1,e:"Motive (protecting the child) and tone (macabre comedy) in one moment."},
+  {t:"Irony",q:"Which is the best example of SITUATIONAL irony?",o:["'Probably right under our very noses'","A detective's wife uses her knowledge of police methods to escape the police","'It'd be a favour to me'","Mary says 'Hullo Sam'"],a:1,e:"Situational irony = outcome opposite to what is expected; 'under our noses' is dramatic irony."},
+  {t:"Language analysis",q:"The murder sentence uses 'and… and… and'. This technique (polysyndeton) creates…",o:["A slow, calm pace","Unbroken momentum – one continuous, unstoppable movement","Confusion","Rhyme"],a:1,e:"Syntax as meaning: the sentence refuses to pause, just as Mary does."},
+  {t:"Evaluation",q:"Why is withholding Patrick's actual words such an effective choice?",o:["It saves space","It renders his words irrelevant beside their effect, and the reader's imagination supplies something worse than any script","It shows he whispered","It confuses the reader"],a:1,e:"Evaluate the choice, not just identify it."},
+  {t:"Section B",q:"Which story opening best imitates Dahl's 'calm before the storm' technique?",o:["BANG! The door exploded inward.","The kettle sang. Outside, the gate clicked shut.","It was the worst day of my life, as I will now explain.","There was a murderer in the house."],a:1,e:"Quiet domestic detail with a tiny hint of intrusion – restraint builds dread."},
+  {t:"Character",q:"The connotations of the name 'Mary' add irony because…",o:["It is a common name","It evokes purity and innocence (the Virgin Mary), clashing with her act","It sounds like 'marry'","It is Irish"],a:1,e:"Names can be analysed as a writer's choice."},
+  {t:"Evidence",q:"Which quotation shows Mary invoking Patrick's memory to manipulate the officers?",o:["'Patrick's dead!'","'I know Patrick would never forgive me, God bless his soul, if I allowed you to remain in his house without offering you decent hospitality.'","'Hullo Sam'","'So I've killed him.'"],a:1,e:"She turns their loyalty to Patrick into the reason they destroy the evidence."},
+  {t:"Language analysis",q:"'Whoever done it…' The non‑standard grammar in the police dialogue suggests…",o:["Dahl made an error","Ordinary, unpolished men – gently mocked as less sharp than the 'innocent' widow","The police are foreign","The police are upper class"],a:1,e:"Dialect and register are deliberate characterisation."},
+  {t:"Essay skills",q:"Which is the strongest thesis statement for an essay on the story?",o:["Lamb to the Slaughter is about a woman who kills her husband.","Dahl uses the conventions of domestic realism to stage a subversion of 1950s gender expectations, implicating the reader in Mary's crime through limited perspective and dramatic irony.","Roald Dahl is a famous writer who wrote many stories.","The story has a twist at the end which is good."],a:1,e:"A thesis names methods, meaning and effect – then the essay proves it."},
  ]},
 ],
 "Maths": [
@@ -572,8 +596,8 @@ function isUnlocked(subject, i) {
 }
 
 function showSets() {
-  renderTabs();
-  $('quiz').classList.add('hidden'); $('summary').classList.add('hidden'); $('setPicker').classList.remove('hidden');
+  renderTabs(); renderAvatarBar();
+  $('quiz').classList.add('hidden'); $('summary').classList.add('hidden'); $('studio').classList.add('hidden'); $('setPicker').classList.remove('hidden'); $('tabs').classList.remove('hidden');
   const sets = QUESTION_BANK[state.subject];
   const p = progress[state.subject] || {};
   // Rolling window: show only the most recently completed level (for retry) and the current open level.
@@ -597,6 +621,7 @@ function showSets() {
 
 function startSet(i) {
   state.setIdx = i; state.qIdx = 0; state.score = 0; state.wrong = [];
+  state.unlockedBefore = new Set(allUnlockedIds());
   state.order = shuffle(QUESTION_BANK[state.subject][i].questions.map((_, k) => k));
   $('setPicker').classList.add('hidden'); $('summary').classList.add('hidden'); $('quiz').classList.remove('hidden');
   renderQuestion();
@@ -653,6 +678,9 @@ function finishSet() {
   saveProgress();
   const pct = Math.round(state.score/total*100);
   const next = state.setIdx + 1 < sets.length;
+  const newly = allUnlockedIds().filter(id => !(state.unlockedBefore || new Set()).has(id)).map(id => ITEM_BY_ID[id].label);
+  const studioJustOpened = !state.studioWasOpen && studioUnlocked();
+  renderAvatarBar();
   const msg = pct >= 80 ? 'Excellent – exam ready on this set!' : pct >= 60 ? 'Good work – review the ones you missed.' : 'Keep going – re‑read the explanations and retry.';
   $('quiz').classList.add('hidden'); $('summary').classList.remove('hidden');
   $('summary').innerHTML = `
@@ -661,6 +689,7 @@ function finishSet() {
       <div class="text-3xl font-semibold">${state.score} / ${total}</div>
       <div class="text-sm text-[var(--muted-foreground)]">${pct}% · ${msg}</div>
     </div>
+    ${studioJustOpened ? `<div class="rounded-xl border border-[var(--primary)] p-3 text-sm text-center">🎉 <b>Avatar Studio unlocked!</b> Design your own character – every level you clear unlocks new gear. <button class="openStudio underline font-medium">Open studio →</button></div>` : newly.length ? `<div class="rounded-xl border border-[var(--primary)] p-3 text-sm text-center">🎁 <b>New avatar gear unlocked:</b> ${newly.join(', ')} · <button class="openStudio underline font-medium">Open studio →</button></div>` : ''}
     ${state.wrong.length ? `<div class="space-y-2"><div class="text-sm font-medium">Review (${state.wrong.length})</div>${state.wrong.map(w => `<div class="text-sm border border-[var(--border)] rounded-lg p-3 space-y-1"><div class="font-medium">${w.q.q}</div><div class="text-[var(--error)]">You chose: ${w.chosen}</div><div class="text-[var(--success)]">Answer: ${w.q.o[w.q.a]}</div><div class="text-xs text-[var(--muted-foreground)]">${w.q.e}</div></div>`).join('')}</div>` : `<div class="text-center text-sm text-[var(--success)]">Perfect score – nothing to review! 🎉</div>`}
     <div class="flex flex-wrap gap-2 justify-center pt-2">
       <button id="retrySet" class="px-4 py-2 text-sm rounded-lg border border-[var(--border)]">Retry this set</button>
@@ -668,7 +697,160 @@ function finishSet() {
     </div>`;
   $('retrySet').onclick = () => startSet(state.setIdx);
   if (next) $('nextSet').onclick = () => startSet(state.setIdx + 1); else $('toSets').onclick = showSets;
+  $('summary').querySelectorAll('.openStudio').forEach(b => b.onclick = openStudio);
+  state.studioWasOpen = studioUnlocked();
 }
+
+// ============================================================================
+// AVATAR STUDIO – unlocked after clearing Level 2 in any subject; more gear with every level cleared
+// ============================================================================
+const AVATAR_KEY = 'y9quiz_avatar_v1';
+const SKINS = ['#f9d5b8','#f1c27d','#e0ac69','#c68642','#8d5524','#5c3a21'];
+const HAIRC = {black:'#1f2937',brown:'#6b3f1d',blonde:'#e8c56d',auburn:'#a63d1a',grey:'#b8b8c2',pink:'#f472b6',blue:'#3b82f6',violet:'#8b5cf6'};
+const TOPS = {red:'#ef4444',blue:'#3b82f6',green:'#22c55e',yellow:'#facc15',purple:'#a855f7',teal:'#14b8a6',pink:'#ec4899',black:'#111827'};
+const BGS = {sky:'#bae6fd',mint:'#bbf7d0',peach:'#fed7aa',lilac:'#e9d5ff',sunset:'url(#gSunset)',stars:'#1e1b4b',hearts:'#fce7f3',rainbow:'url(#gRainbow)',galaxy:'url(#gGalaxy)',gold:'url(#gGold)'};
+// Categories and items. req = total levels cleared across all subjects, or {s:subject, l:level}.
+const CATS = [
+ {id:'skin',label:'Skin',items:SKINS.map((c,i)=>({id:'skin'+i,label:'Skin '+(i+1),v:c,swatch:c,req:0}))},
+ {id:'hair',label:'Hair',items:[{id:'h_short',label:'Short',v:'short',req:0},{id:'h_long',label:'Long',v:'long',req:0},{id:'h_bob',label:'Bob',v:'bob',req:0},{id:'h_bun',label:'Bun',v:'bun',req:0},{id:'h_curly',label:'Curly',v:'curly',req:3},{id:'h_pony',label:'Ponytail',v:'pony',req:3},{id:'h_spiky',label:'Spiky',v:'spiky',req:6},{id:'h_afro',label:'Afro',v:'afro',req:8},{id:'h_bald',label:'Buzz',v:'bald',req:4}]},
+ {id:'hairColor',label:'Hair colour',items:Object.entries(HAIRC).map(([k,c])=>({id:'hc_'+k,label:k[0].toUpperCase()+k.slice(1),v:c,swatch:c,req:k==='pink'?5:k==='blue'?8:k==='violet'?11:0}))},
+ {id:'eyes',label:'Eyes',items:[{id:'e_round',label:'Round',v:'round',req:0},{id:'e_happy',label:'Happy',v:'happy',req:0},{id:'e_star',label:'Starry',v:'star',req:5},{id:'e_wink',label:'Wink',v:'wink',req:6},{id:'e_heart',label:'Heart eyes',v:'heart',req:9}]},
+ {id:'mouth',label:'Mouth',items:[{id:'m_smile',label:'Smile',v:'smile',req:0},{id:'m_grin',label:'Grin',v:'grin',req:0},{id:'m_smirk',label:'Smirk',v:'smirk',req:4},{id:'m_wow',label:'Wow',v:'wow',req:4},{id:'m_tongue',label:'Cheeky',v:'tongue',req:7}]},
+ {id:'cheeks',label:'Cheeks',items:[{id:'c_none',label:'None',v:'none',req:0},{id:'c_blush',label:'Blush',v:'blush',req:0},{id:'c_freckles',label:'Freckles',v:'freckles',req:3},{id:'c_both',label:'Both',v:'both',req:3}]},
+ {id:'top',label:'Top',items:Object.entries(TOPS).map(([k,c])=>({id:'t_'+k,label:k[0].toUpperCase()+k.slice(1),v:c,swatch:c,req:k==='black'?6:0}))},
+ {id:'glasses',label:'Glasses',items:[{id:'g_none',label:'None',v:'none',req:0},{id:'g_round',label:'Round',v:'round',req:0},{id:'g_sun',label:'Sunglasses',v:'sun',req:8},{id:'g_pink',label:'Pink shades',v:'pink',req:18}]},
+ {id:'hat',label:'Hat',items:[{id:'ht_none',label:'None',v:'none',req:0},{id:'ht_beanie',label:'Beanie',v:'beanie',req:3},{id:'ht_cap',label:'Cap',v:'cap',req:4},{id:'ht_party',label:'Party hat',v:'party',req:7},{id:'ht_crown',label:'Crown',v:'crown',req:9},{id:'ht_beret',label:"Author's beret",v:'beret',req:{s:'English',l:5}},{id:'ht_wizard',label:'Wizard hat',v:'wizard',req:12},{id:'ht_grad',label:'Graduation cap',v:'grad',req:18}]},
+ {id:'extra',label:'Extras',items:[{id:'x_none',label:'None',v:'none',req:0},{id:'x_bow',label:'Bow',v:'bow',req:3},{id:'x_ear',label:'Earrings',v:'earrings',req:4},{id:'x_head',label:'Headphones',v:'headphones',req:5},{id:'x_cat',label:'Cat ears',v:'catears',req:6},{id:'x_flower',label:'Flower',v:'flower',req:8},{id:'x_halo',label:'Halo',v:'halo',req:16}]},
+ {id:'neck',label:'Neck',items:[{id:'n_none',label:'None',v:'none',req:0},{id:'n_neck',label:'Necklace',v:'necklace',req:6},{id:'n_scarf',label:'Scarf',v:'scarf',req:7},{id:'n_cape',label:'Hero cape',v:'cape',req:10}]},
+ {id:'pin',label:'Badge',items:[{id:'p_none',label:'None',v:'',req:0},{id:'p_math',label:'π Maths',v:'π',req:{s:'Maths',l:3}},{id:'p_eng',label:'📖 English',v:'📖',req:{s:'English',l:3}},{id:'p_bio',label:'🧬 Biology',v:'🧬',req:{s:'Biology',l:3}},{id:'p_chem',label:'🧪 Chemistry',v:'🧪',req:{s:'Chemistry',l:3}},{id:'p_phys',label:'⚡ Physics',v:'⚡',req:{s:'Physics',l:3}},{id:'p_trophy',label:'🏆 Legend',v:'🏆',req:25}]},
+ {id:'bg',label:'Background',items:Object.keys(BGS).map(k=>({id:'bg_'+k,label:k[0].toUpperCase()+k.slice(1),v:k,swatch:BGS[k].startsWith('url')?null:BGS[k],req:{sky:0,mint:0,peach:0,lilac:0,sunset:4,stars:5,hearts:7,rainbow:9,galaxy:14,gold:25}[k]}))},
+ {id:'pet',label:'Pet',items:[{id:'pt_none',label:'None',v:'',req:0},{id:'pt_cat',label:'🐱 Cat',v:'🐱',req:12},{id:'pt_dog',label:'🐶 Dog',v:'🐶',req:14},{id:'pt_uni',label:'🦄 Unicorn',v:'🦄',req:16},{id:'pt_dragon',label:'🐉 Dragon',v:'🐉',req:20},{id:'pt_owl',label:'🦉 Owl',v:'🦉',req:22}]},
+ {id:'effect',label:'Effects',items:[{id:'fx_none',label:'None',v:'none',req:0},{id:'fx_sparkle',label:'✨ Sparkles',v:'sparkle',req:10},{id:'fx_hearts',label:'💕 Hearts',v:'hearts',req:14},{id:'fx_stars',label:'⭐ Stars',v:'stars',req:20}]},
+];
+const ITEM_BY_ID = {}; CATS.forEach(c => c.items.forEach(it => { it.cat = c.id; ITEM_BY_ID[it.id] = it; }));
+const TOTAL_LEVELS = SUBJECTS.reduce((n, s) => n + QUESTION_BANK[s].length, 0);
+
+function levelsCleared(subject) { const p = progress[subject] || {}; let n = 0; while (p[n] !== undefined) n++; return n; }
+function totalCleared() { return SUBJECTS.reduce((n, s) => n + levelsCleared(s), 0); }
+function studioUnlocked() { return SUBJECTS.some(s => levelsCleared(s) >= 2); }
+function itemUnlocked(it) { if (!studioUnlocked()) return false; if (typeof it.req === 'number') return totalCleared() >= it.req; return levelsCleared(it.req.s) >= it.req.l; }
+function allUnlockedIds() { return Object.values(ITEM_BY_ID).filter(itemUnlocked).map(i => i.id); }
+function reqText(it) { return typeof it.req === 'number' ? `Clear ${it.req} levels in total` : `Clear ${it.req.s} Level ${it.req.l}`; }
+
+function loadAvatar() { try { return JSON.parse(window.localStorage.getItem(AVATAR_KEY) || 'null'); } catch (e) { return null; } }
+const DEFAULT_AVATAR = {skin:'skin1',hair:'h_long',hairColor:'hc_brown',eyes:'e_happy',mouth:'m_smile',cheeks:'c_blush',top:'t_purple',glasses:'g_none',hat:'ht_none',extra:'x_none',neck:'n_none',pin:'p_none',bg:'bg_sky',pet:'pt_none',effect:'fx_none',name:'Meher'};
+let avatar = Object.assign({}, DEFAULT_AVATAR, loadAvatar() || {});
+function saveAvatar() { try { window.localStorage.setItem(AVATAR_KEY, JSON.stringify(avatar)); } catch (e) {} }
+function sanitizeAvatar() { CATS.forEach(c => { const it = ITEM_BY_ID[avatar[c.id]]; if (!it || it.cat !== c.id || !itemUnlocked(it)) avatar[c.id] = c.items.find(i => i.req === 0).id; }); }
+const V = cat => ITEM_BY_ID[avatar[cat]].v;
+
+function drawAvatar(size) {
+  if (studioUnlocked()) sanitizeAvatar();
+  const skin = V('skin'), hair = V('hairColor'), top = V('top'), eyes = V('eyes'), mouth = V('mouth'), hs = V('hair');
+  const cheeks = V('cheeks'), gl = V('glasses'), hat = V('hat'), ex = V('extra'), nk = V('neck'), bg = V('bg'), fx = V('effect');
+  const dark = '#1f2937', lip = '#9f1239';
+  let s = `<svg viewBox="0 0 200 200" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg"><defs>
+   <linearGradient id="gSunset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
+   <linearGradient id="gRainbow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fca5a5"/><stop offset=".25" stop-color="#fde68a"/><stop offset=".5" stop-color="#bbf7d0"/><stop offset=".75" stop-color="#bfdbfe"/><stop offset="1" stop-color="#e9d5ff"/></linearGradient>
+   <radialGradient id="gGalaxy" cx=".3" cy=".3" r="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#0f172a"/></radialGradient>
+   <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+   <clipPath id="frame"><rect width="200" height="200" rx="28"/></clipPath></defs><g clip-path="url(#frame)">`;
+  s += `<rect width="200" height="200" fill="${BGS[bg]}"/>`;
+  if (bg === 'stars' || bg === 'galaxy') [[20,30],[60,15],[170,40],[150,90],[30,120],[185,150],[90,20],[120,60]].forEach(([x,y]) => s += `<circle cx="${x}" cy="${y}" r="1.8" fill="#fff"/>`);
+  if (bg === 'hearts') [[25,40],[170,30],[180,120],[20,150],[150,170]].forEach(([x,y]) => s += `<text x="${x}" y="${y}" font-size="16" fill="#f472b6" opacity=".6">♥</text>`);
+  if (nk === 'cape') s += `<path d="M42,205 L56,150 L100,168 L144,150 L158,205 Z" fill="#dc2626"/>`;
+  if (hs === 'afro') s += `<circle cx="100" cy="88" r="66" fill="${hair}"/>`;
+  if (hs === 'long') s += `<path d="M50,95 C44,150 50,178 62,185 L138,185 C150,178 156,150 150,95 Z" fill="${hair}"/>`;
+  if (hs === 'bob') s += `<path d="M50,95 C47,140 56,152 72,152 L128,152 C144,152 153,140 150,95 Z" fill="${hair}"/>`;
+  if (hs === 'pony') s += `<path d="M146,92 C174,105 176,160 152,178 C164,142 154,114 138,102 Z" fill="${hair}"/>`;
+  s += `<rect x="87" y="136" width="26" height="26" rx="7" fill="${skin}"/>`;
+  s += `<path d="M36,205 C36,166 62,151 100,151 C138,151 164,166 164,205 Z" fill="${top}"/>`;
+  if (nk === 'scarf') s += `<path d="M68,148 C80,166 120,166 132,148 L134,160 C120,178 80,178 66,160 Z" fill="#f97316"/><rect x="112" y="160" width="15" height="32" rx="5" fill="#fb923c"/>`;
+  if (nk === 'necklace') s += `<path d="M78,156 Q100,178 122,156" fill="none" stroke="#fbbf24" stroke-width="3"/><circle cx="100" cy="168" r="4.5" fill="#f43f5e"/>`;
+  s += `<circle cx="53" cy="108" r="9" fill="${skin}"/><circle cx="147" cy="108" r="9" fill="${skin}"/>`;
+  if (ex === 'earrings') s += `<circle cx="52" cy="120" r="3.5" fill="#fbbf24"/><circle cx="148" cy="120" r="3.5" fill="#fbbf24"/>`;
+  s += `<ellipse cx="100" cy="104" rx="48" ry="54" fill="${skin}"/>`;
+  if (cheeks === 'blush' || cheeks === 'both') s += `<circle cx="72" cy="121" r="7" fill="#f87171" opacity=".35"/><circle cx="128" cy="121" r="7" fill="#f87171" opacity=".35"/>`;
+  if (cheeks === 'freckles' || cheeks === 'both') [[68,118],[74,124],[80,119],[120,119],[126,124],[132,118]].forEach(([x,y]) => s += `<circle cx="${x}" cy="${y}" r="1.4" fill="#92400e" opacity=".6"/>`);
+  s += `<path d="M74,91 Q82,87 90,91" stroke="${hair}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M110,91 Q118,87 126,91" stroke="${hair}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  const eyeL = x => ({
+    round: `<circle cx="${x}" cy="105" r="6" fill="${dark}"/><circle cx="${x+2}" cy="103" r="2" fill="#fff"/>`,
+    happy: `<path d="M${x-8},107 Q${x},98 ${x+8},107" stroke="${dark}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    star: `<text x="${x}" y="111" font-size="17" text-anchor="middle" fill="#f59e0b">★</text>`,
+    heart: `<text x="${x}" y="111" font-size="17" text-anchor="middle" fill="#ec4899">♥</text>`,
+  });
+  if (eyes === 'wink') s += eyeL(82).round + eyeL(118).happy; else s += eyeL(82)[eyes] + eyeL(118)[eyes];
+  s += `<path d="M100,109 Q97,117 102,118" stroke="rgba(0,0,0,.22)" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  s += {
+    smile: `<path d="M88,128 Q100,141 112,128" stroke="${lip}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    grin: `<path d="M86,126 Q100,147 114,126 Z" fill="${lip}"/><path d="M90,128 Q100,134 110,128 Z" fill="#fff"/>`,
+    smirk: `<path d="M90,131 Q104,137 112,126" stroke="${lip}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    wow: `<ellipse cx="100" cy="132" rx="6" ry="8" fill="${lip}"/>`,
+    tongue: `<path d="M86,126 Q100,147 114,126 Z" fill="${lip}"/><ellipse cx="104" cy="138" rx="6" ry="5" fill="#fb7185"/>`,
+  }[mouth];
+  const fringe = `<path d="M52,96 C50,54 70,44 100,44 C130,44 150,54 148,96 C141,70 126,62 100,62 C74,62 59,70 52,96 Z" fill="${hair}"/>`;
+  if (['short','long','bob','pony','afro'].includes(hs)) s += fringe;
+  if (hs === 'bun') s += fringe + `<circle cx="100" cy="46" r="16" fill="${hair}"/>`;
+  if (hs === 'curly') { s += fringe; [[58,70],[70,52],[86,44],[100,40],[114,44],[130,52],[142,70]].forEach(([x,y]) => s += `<circle cx="${x}" cy="${y}" r="12" fill="${hair}"/>`); }
+  if (hs === 'spiky') s += `<path d="M52,96 L54,62 L68,74 L74,44 L88,66 L100,38 L112,66 L126,44 L132,74 L146,62 L148,96 C141,76 126,66 100,66 C74,66 59,76 52,96 Z" fill="${hair}"/>`;
+  if (hs === 'bald') s += `<path d="M54,92 C54,62 72,50 100,50 C128,50 146,62 146,92 C140,76 125,70 100,70 C75,70 60,76 54,92 Z" fill="${hair}" opacity=".55"/>`;
+  if (ex === 'catears') s += `<path d="M58,72 L60,34 L90,56 Z" fill="${hair}"/><path d="M142,72 L140,34 L110,56 Z" fill="${hair}"/><path d="M66,66 L66,46 L82,58 Z" fill="#fda4af"/><path d="M134,66 L134,46 L118,58 Z" fill="#fda4af"/>`;
+  if (gl === 'round' || gl === 'sun' || gl === 'pink') { const f = gl === 'sun' ? '#111827' : gl === 'pink' ? '#f472b6' : 'none'; const o = gl === 'round' ? 0 : .8; s += `<g fill="${f}" fill-opacity="${o}" stroke="${gl==='pink'?'#be185d':dark}" stroke-width="2.5"><circle cx="82" cy="105" r="12"/><circle cx="118" cy="105" r="12"/><path d="M94,105 L106,105" fill="none"/><path d="M70,103 L58,100" fill="none"/><path d="M130,103 L142,100" fill="none"/></g>`; }
+  if (ex === 'headphones') s += `<path d="M52,104 C52,52 148,52 148,104" fill="none" stroke="${dark}" stroke-width="6"/><rect x="40" y="94" width="18" height="28" rx="7" fill="#ef4444"/><rect x="142" y="94" width="18" height="28" rx="7" fill="#ef4444"/>`;
+  if (ex === 'bow') s += `<path d="M126,54 L150,42 L150,66 Z" fill="#ec4899"/><path d="M126,54 L102,44 L104,66 Z" fill="#ec4899"/><circle cx="126" cy="54" r="5" fill="#be185d"/>`;
+  if (ex === 'flower') { [[0,-9],[8,-4],[6,6],[-6,6],[-8,-4]].forEach(([dx,dy]) => s += `<circle cx="${64+dx}" cy="${66+dy}" r="6" fill="#f9a8d4"/>`); s += `<circle cx="64" cy="66" r="4.5" fill="#fbbf24"/>`; }
+  if (ex === 'halo') s += `<ellipse cx="100" cy="34" rx="30" ry="7" fill="none" stroke="#fbbf24" stroke-width="4"/>`;
+  if (hat === 'beanie') s += `<path d="M52,82 C52,36 148,36 148,82 L148,94 L52,94 Z" fill="#2563eb"/><rect x="50" y="84" width="100" height="14" rx="5" fill="#1d4ed8"/><circle cx="100" cy="38" r="9" fill="#fbbf24"/>`;
+  if (hat === 'cap') s += `<path d="M54,84 C54,42 146,42 146,84 Z" fill="#ef4444"/><path d="M54,84 L166,84 Q168,93 154,93 L54,92 Z" fill="#b91c1c"/><circle cx="100" cy="44" r="4" fill="#b91c1c"/>`;
+  if (hat === 'party') s += `<path d="M100,14 L76,82 L124,82 Z" fill="#a855f7"/><circle cx="100" cy="14" r="7" fill="#fbbf24"/><circle cx="96" cy="50" r="3" fill="#fde68a"/><circle cx="108" cy="66" r="3" fill="#fde68a"/><circle cx="90" cy="72" r="3" fill="#fde68a"/>`;
+  if (hat === 'crown') s += `<path d="M60,80 L68,48 L85,68 L100,38 L115,68 L132,48 L140,80 Z" fill="#fbbf24" stroke="#d97706" stroke-width="2"/><circle cx="100" cy="66" r="4" fill="#ef4444"/><circle cx="78" cy="72" r="3" fill="#3b82f6"/><circle cx="122" cy="72" r="3" fill="#3b82f6"/>`;
+  if (hat === 'wizard') s += `<path d="M100,2 L68,86 L132,86 Z" fill="#4c1d95"/><ellipse cx="100" cy="86" rx="44" ry="9" fill="#4c1d95"/><text x="96" y="62" font-size="14" fill="#fde68a">★</text>`;
+  if (hat === 'grad') s += `<path d="M64,76 L64,90 C64,98 136,98 136,90 L136,76 Z" fill="#111827"/><path d="M46,70 L100,50 L154,70 L100,90 Z" fill="#111827"/><path d="M154,70 L154,96" stroke="#fbbf24" stroke-width="2.5"/><circle cx="154" cy="98" r="3.5" fill="#fbbf24"/>`;
+  if (hat === 'beret') s += `<ellipse cx="94" cy="60" rx="50" ry="19" fill="#dc2626"/><circle cx="94" cy="42" r="4" fill="#dc2626"/>`;
+  const pin = V('pin'); if (pin) s += `<text x="130" y="190" font-size="18" text-anchor="middle">${pin}</text>`;
+  const pet = V('pet'); if (pet) s += `<text x="172" y="194" font-size="28" text-anchor="middle">${pet}</text>`;
+  if (fx !== 'none') { const ch = {sparkle:'✨',hearts:'💕',stars:'⭐'}[fx]; [[18,28],[182,40],[14,170],[176,176]].forEach(([x,y]) => s += `<text x="${x}" y="${y}" font-size="16" text-anchor="middle">${ch}</text>`); }
+  return s + `</g></svg>`;
+}
+
+function renderAvatarBar() {
+  const btn = $('avatarBtn'), hint = $('avatarHint');
+  if (studioUnlocked()) {
+    btn.innerHTML = drawAvatar(56); btn.disabled = false; btn.onclick = openStudio;
+    const t = totalCleared(); const nextItem = Object.values(ITEM_BY_ID).filter(i => typeof i.req === 'number' && i.req > t).sort((a,b) => a.req - b.req)[0];
+    hint.innerHTML = `Hi ${avatar.name || 'there'}! · ${t} levels cleared${nextItem ? ` · next unlock in ${nextItem.req - t} level${nextItem.req - t === 1 ? '' : 's'}` : ' · everything unlocked!'} · <span class="underline cursor-pointer" id="hintStudio">Avatar studio</span>`;
+    $('hintStudio').onclick = openStudio;
+  } else {
+    btn.innerHTML = `<div style="width:56px;height:56px" class="flex items-center justify-center text-2xl bg-[var(--background)]">🔒</div>`; btn.disabled = true; btn.onclick = null;
+    hint.textContent = 'Clear Level 2 in any subject to unlock your Avatar Studio!';
+  }
+}
+
+let studioCat = 'skin';
+function openStudio() {
+  if (!studioUnlocked()) return;
+  ['setPicker','quiz','summary','tabs'].forEach(id => $(id).classList.add('hidden'));
+  $('studio').classList.remove('hidden');
+  $('nameInput').value = avatar.name || '';
+  renderStudio();
+}
+function renderStudio() {
+  $('studioPreview').innerHTML = drawAvatar(180); renderAvatarBar();
+  const t = totalCleared();
+  const nextItems = Object.values(ITEM_BY_ID).filter(i => typeof i.req === 'number' && i.req > t).sort((a,b) => a.req - b.req);
+  const nxt = nextItems.length ? nextItems.filter(i => i.req === nextItems[0].req).map(i => i.label).join(', ') : null;
+  $('unlockInfo').innerHTML = `<b>${t}/${TOTAL_LEVELS}</b> levels cleared · <b>${allUnlockedIds().length}/${Object.keys(ITEM_BY_ID).length}</b> items${nxt ? `<br>Next (at ${nextItems[0].req}): ${nxt}` : '<br>🏆 Everything unlocked!'}`;
+  $('catTabs').innerHTML = CATS.map(c => { const locked = c.items.filter(i => !itemUnlocked(i)).length; return `<button data-c="${c.id}" class="px-2.5 py-1 text-xs rounded-full border ${c.id===studioCat?'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]':'border-[var(--border)] text-[var(--muted-foreground)]'}">${c.label}${locked?` <span class="opacity-70">🔒${locked}</span>`:''}</button>`; }).join('');
+  $('catTabs').querySelectorAll('button').forEach(b => b.onclick = () => { studioCat = b.dataset.c; renderStudio(); });
+  const cat = CATS.find(c => c.id === studioCat);
+  $('optGrid').innerHTML = cat.items.map(it => { const ok = itemUnlocked(it), sel = avatar[cat.id] === it.id; return `<button data-i="${it.id}" title="${ok ? it.label : reqText(it)}" class="flex flex-col items-center gap-1 p-2 rounded-xl border text-xs ${sel?'border-[var(--primary)] ring-2 ring-[var(--primary)]':'border-[var(--border)]'} ${ok?'':'opacity-50'}">${it.swatch ? `<span class="w-7 h-7 rounded-full border border-[var(--border)]" style="background:${it.swatch}"></span>` : `<span class="text-base">${ok ? '✦' : '🔒'}</span>`}<span class="truncate max-w-full">${it.label}</span>${ok ? '' : `<span class="text-[10px] text-[var(--muted-foreground)]">${typeof it.req==='number' ? 'Lv '+it.req : it.req.s.slice(0,4)+' L'+it.req.l}</span>`}</button>`; }).join('');
+  $('optGrid').querySelectorAll('button').forEach(b => b.onclick = () => { const it = ITEM_BY_ID[b.dataset.i]; if (!itemUnlocked(it)) { showToast(`🔒 ${it.label}: ${reqText(it)}`); return; } avatar[cat.id] = it.id; saveAvatar(); renderStudio(); });
+}
+function showToast(msg) { const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.add('hidden'), 2500); }
+$('studioBack').onclick = showSets;
+$('nameInput').oninput = e => { avatar.name = e.target.value; saveAvatar(); };
+$('randomBtn').onclick = () => { CATS.forEach(c => { const ok = c.items.filter(itemUnlocked); avatar[c.id] = ok[Math.floor(Math.random()*ok.length)].id; }); saveAvatar(); renderStudio(); };
+state.studioWasOpen = studioUnlocked();
 
 showSets();
 </script>

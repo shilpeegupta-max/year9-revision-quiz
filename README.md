@@ -4,6 +4,8 @@ Interactive multiple-choice revision quiz for the Year 9 January core exams
 (English, Maths, Biology, Chemistry, Physics).
 
 - One question at a time with instant feedback and a short explanation
+- English levels are based on Roald Dahl's *Lamb to the Slaughter* (AQA Language Paper 1 skills)
+- Avatar Studio: unlocks after clearing Level 2 in any subject; every further level unlocks new hair, hats, pets, backgrounds and subject badges
 - Several question sets per subject; finishing a set unlocks the next
 - Best scores are saved in the browser, so progress is kept per device
 - Works on phones, tablets and laptops – no install needed
